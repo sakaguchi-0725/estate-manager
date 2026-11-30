@@ -1,0 +1,7 @@
+/* PlantUML の SVG は配色が固定のため、ダークモードでも読めるよう白背景にする */
+.plantuml img {
+  background: #fff;
+  padding: 8px;
+  border-radius: 4px;
+  max-width: 100%;
+}
