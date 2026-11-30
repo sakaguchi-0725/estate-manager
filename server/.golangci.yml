@@ -1,0 +1,79 @@
+version: "2"
+
+run:
+  timeout: 5m
+  tests: true
+
+linters:
+  # standard = errcheck, govet, ineffassign, staticcheck, unused
+  default: standard
+  enable:
+    - errorlint
+    - nilerr
+    - noctx
+    - gosec
+    - unconvert
+    - gocritic
+    - misspell
+    - testifylint
+    - nolintlint
+
+  settings:
+    errcheck:
+      check-blank: true
+      check-type-assertions: true
+
+    govet:
+      enable-all: true
+      disable:
+        # 構造体フィールド順の最適化提案はノイズが多いため無効化
+        - fieldalignment
+
+    gocritic:
+      enabled-tags:
+        - diagnostic
+        - performance
+
+    misspell:
+      locale: US
+
+    testifylint:
+      enable-all: true
+
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+      allow-unused: false
+
+  exclusions:
+    generated: lax
+    presets:
+      - common-false-positives
+      - std-error-handling
+    rules:
+      # テストコードではセキュリティ・エラーチェックを緩める
+      - path: _test\.go
+        linters:
+          - gosec
+          - errcheck
+          - noctx
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+  uniq-by-line: false
+
+formatters:
+  enable:
+    - gofumpt
+    - goimports
+  settings:
+    gofumpt:
+      extra:
+        group-params: true
+        clothe-returns: true
+    goimports:
+      local-prefixes:
+        - github.com/sakaguchi-0725/estate-manager
+  exclusions:
+    generated: lax
