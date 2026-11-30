@@ -1,0 +1,11 @@
+[tools]
+go = '1.27.4'
+golangci-lint = '2.15.0'
+node = '26.13.1'
+pnpm = '12.23.0'
+"github:plantuml/plantuml" = { version = "1.2026.10", asset_pattern = "native-plantuml-linux-amd64-*.zip" }
+
+[tasks.puml-server]
+description = "VSCode の PlantUML プレビュー用ローカルサーバー"
+# WSL2 の localhost 転送は IPv6 形式の待ち受けを拾わないため IPv4 に固定する
+run = "plantuml -Djava.net.preferIPv4Stack=true -picoweb:18123:127.0.0.1"
