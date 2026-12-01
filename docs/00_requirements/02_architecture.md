@@ -17,7 +17,7 @@ cloud "メール送信サービス" as mail
 guest --> system : 物件を検索・閲覧・問い合わせ
 user --> system : お気に入りを保存
 manager --> system : 物件を登録・管理
-admin --> system : アカウントを管理
+admin --> system : 利用申請を審査
 
 system --> idp : 認証
 system --> db
