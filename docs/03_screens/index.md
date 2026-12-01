@@ -27,6 +27,8 @@ rectangle "SC-02 物件詳細" as SC02
 rectangle "SC-03 閲覧履歴" as SC03
 rectangle "SC-04 お気に入り一覧" as SC04
 rectangle "SC-05 ユーザーログイン・登録" as SC05
+rectangle "SC-16 確認コード入力" as SC16
+rectangle "SC-17 アカウント設定" as SC17
 rectangle "MD-01 問い合わせ" <<モーダル>> as MD01
 rectangle "MD-02 ログイン誘導" <<モーダル>> as MD02
 
@@ -39,6 +41,9 @@ SC02 --> MD01
 SC02 --> MD02
 MD02 --> SC05
 SC05 --> SC01
+SC05 --> SC16
+SC16 --> SC01
+SC01 --> SC17
 @enduml
 ```
 
@@ -62,6 +67,7 @@ hide stereotype
 rectangle "SC-06 利用申請" as SC06
 rectangle "SC-07 初回パスワード変更" as SC07
 rectangle "SC-08 店舗スタッフログイン" as SC08
+rectangle "SC-16 確認コード入力" as SC16
 rectangle "SC-09 物件一覧" as SC09
 rectangle "SC-10 物件登録・編集" as SC10
 rectangle "SC-11 問い合わせ一覧" as SC11
@@ -72,8 +78,9 @@ rectangle "MD-05 スタッフ追加" <<モーダル>> as MD05
 rectangle "MD-06 スタッフ削除確認" <<モーダル>> as MD06
 
 SC08 --> SC07
-SC07 --> SC09
-SC08 --> SC09
+SC07 --> SC16
+SC08 --> SC16
+SC16 --> SC09
 SC09 --> SC10
 SC09 --> MD03
 SC09 --> SC11
@@ -104,12 +111,14 @@ skinparam rectangle<<モーダル>> {
 hide stereotype
 
 rectangle "SC-13 システム管理者ログイン" as SC13
+rectangle "SC-16 確認コード入力" as SC16
 rectangle "SC-14 利用申請一覧" as SC14
 rectangle "SC-15 利用申請詳細" as SC15
 rectangle "MD-07 承認確認" <<モーダル>> as MD07
 rectangle "MD-08 却下" <<モーダル>> as MD08
 
-SC13 --> SC14
+SC13 --> SC16
+SC16 --> SC14
 SC14 --> SC15
 SC15 --> MD07
 SC15 --> MD08
@@ -135,6 +144,8 @@ SC15 --> MD08
 | [SC-13](SC-13-admin-login.md) | システム管理者ログイン | システム管理者 | UC-18 |
 | [SC-14](SC-14-application-list.md) | 利用申請一覧 | システム管理者 | UC-12 |
 | [SC-15](SC-15-application-detail.md) | 利用申請詳細 | システム管理者 | UC-12 |
+| [SC-16](SC-16-verification-code.md) | 確認コード入力 | ユーザー・店舗スタッフ・システム管理者 | UC-15, UC-16, UC-17, UC-18 |
+| [SC-17](SC-17-account-settings.md) | アカウント設定 | ユーザー | UC-20 |
 
 ## モーダル
 
