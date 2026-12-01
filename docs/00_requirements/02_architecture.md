@@ -5,7 +5,7 @@
 left to right direction
 actor ゲスト as guest
 actor ユーザー as user
-actor 不動産管理者 as manager
+actor 店舗スタッフ as manager
 actor システム管理者 as admin
 
 rectangle "不動産管理システム" as system
@@ -22,8 +22,8 @@ admin --> system : 利用申請を審査
 system --> idp : 認証
 system --> db
 system --> images : 画像の保存・取得
-system --> mail : 問い合わせ通知
-mail --> manager : 通知メール
+system --> mail : 問い合わせ通知・審査結果通知
+mail --> manager : 通知メール・招待メール
 @enduml
 ```
 
@@ -33,4 +33,4 @@ mail --> manager : 通知メール
 | DB | 物件・問い合わせ・お気に入りなどのデータ | 未選定 |
 | 画像ストレージ | 物件画像 | 未選定 |
 | 外部認証サービス | ログイン・ユーザー登録 | 未選定 |
-| メール送信サービス | 問い合わせ通知 | 未選定 |
+| メール送信サービス | 問い合わせ通知・審査結果通知 | 未選定 |

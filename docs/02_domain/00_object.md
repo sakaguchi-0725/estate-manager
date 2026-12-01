@@ -55,7 +55,7 @@ rectangle "(最寄り駅)\n徒歩分数: 12" as n2
 rectangle "(物件)\n物件名: 十三グリーンハイツ 201\n住所: 大阪市淀川区十三東1-1-1\n賃料: 8万円\n管理費: 5千円\n敷金: 8万円\n礼金: 8万円\n間取り: 1LDK\n公開状態: 公開" as p1
 rectangle "(物件画像)\nストレージキー: properties/101/3f9a2c.jpg\n表示順: 1" as i1
 rectangle "(物件画像)\nストレージキー: properties/101/b71e05.jpg\n表示順: 2" as i2
-rectangle "(不動産会社)\n会社名: みどり不動産" as c1
+rectangle "(店舗)\n店舗名: みどり不動産 十三店\n住所: 大阪市淀川区十三本町1-2-3\n免許番号: 大阪府知事(2)第10001号" as c1
 
 p1 *-- n1
 p1 *-- n2
@@ -67,7 +67,7 @@ p1 --> c1
 @enduml
 ```
 
-## 会社の代表と担当者
+## 店舗の管理責任者と一般スタッフ
 
 ```plantuml
 @startuml
@@ -79,9 +79,9 @@ skinparam rectangle {
   BorderColor #555555
 }
 
-rectangle "(不動産会社)\n会社名: みどり不動産" as c1
-rectangle "(不動産管理者)\n姓: 山田\n名: 太郎\nメールアドレス: yamada@example.com\n区分: 代表" as m1
-rectangle "(不動産管理者)\n姓: 鈴木\n名: 花子\nメールアドレス: suzuki@example.com\n区分: 担当者" as m2
+rectangle "(店舗)\n店舗名: みどり不動産 十三店\n住所: 大阪市淀川区十三本町1-2-3\n免許番号: 大阪府知事(2)第10001号" as c1
+rectangle "(店舗スタッフ)\n姓: 山田\n名: 太郎\nメールアドレス: yamada@example.com\n区分: 管理責任者" as m1
+rectangle "(店舗スタッフ)\n姓: 鈴木\n名: 花子\nメールアドレス: suzuki@example.com\n区分: 一般" as m2
 
 c1 *-- m1
 c1 *-- m2
@@ -101,20 +101,15 @@ skinparam rectangle {
 }
 
 rectangle "(システム管理者)\nメールアドレス: admin@example.com" as a1
-rectangle "(利用申請)\n申請日: 2026-11-01\n審査状態: 承認\n審査日: 2026-11-03" as ap1
-rectangle "(不動産会社)\n会社名: みどり不動産" as c1
-rectangle "(利用申請)\n申請日: 2026-11-10\n審査状態: 却下\n審査日: 2026-11-12\n却下理由: 宅建業の免許番号を確認できない" as ap2
-rectangle "(不動産会社)\n会社名: あおば不動産" as c3
-rectangle "(利用申請)\n申請日: 2026-11-20\n審査状態: 審査中" as ap4
-rectangle "(利用申請)\n申請日: 2026-11-25\n審査状態: 審査中" as ap3
-rectangle "(不動産会社)\n会社名: ひかり住宅" as c2
+rectangle "(利用申請)\n店舗名: みどり不動産 十三店\n住所: 大阪市淀川区十三本町1-2-3\n免許番号: 大阪府知事(2)第10001号\n管理責任者: 山田 太郎 yamada@example.com\n申請日: 2026-11-01\n審査状態: 承認\n審査日: 2026-11-03" as ap1
+rectangle "(店舗)\n店舗名: みどり不動産 十三店\n住所: 大阪市淀川区十三本町1-2-3\n免許番号: 大阪府知事(2)第10001号" as c1
+rectangle "(利用申請)\n店舗名: みどり不動産 梅田店\n住所: 大阪市北区芝田1-2-3\n免許番号: 大阪府知事(2)第10001号\n管理責任者: 田中 誠 tanaka@example.com\n申請日: 2026-11-15\n審査状態: 審査中" as ap5
+rectangle "(利用申請)\n店舗名: あおば不動産 岡本店\n住所: 神戸市東灘区岡本2-3-4\n免許番号: 兵庫県知事(1)第20002号\n管理責任者: 高橋 健 takahashi@example.com\n申請日: 2026-11-10\n審査状態: 却下\n審査日: 2026-11-12\n却下理由: 宅建業の免許番号を確認できない" as ap2
+rectangle "(利用申請)\n店舗名: あおば不動産 岡本店\n住所: 神戸市東灘区岡本2-3-4\n免許番号: 兵庫県知事(1)第20002号\n管理責任者: 高橋 健 takahashi@example.com\n申請日: 2026-11-20\n審査状態: 審査中" as ap4
 
 ap1 --> c1
 ap1 --> a1
-ap2 --> c3
 ap2 --> a1
-ap4 --> c3
-ap3 --> c2
 @enduml
 ```
 
