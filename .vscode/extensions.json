@@ -6,6 +6,7 @@
     "hverlin.mise-vscode",
     "dbaeumer.vscode-eslint",
     "esbenp.prettier-vscode",
-    "EditorConfig.EditorConfig"
+    "EditorConfig.EditorConfig",
+    "jebbs.plantuml"
   ]
 }
