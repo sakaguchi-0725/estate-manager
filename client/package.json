@@ -19,6 +19,7 @@
   "dependencies": {
     "@lucide/vue": "^1.84.0",
     "@tailwindcss/vite": "^4.3.5",
+    "@vueuse/core": "^15.1.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "reka-ui": "^2.12.0",
