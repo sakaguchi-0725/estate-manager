@@ -18,3 +18,8 @@
 ## 画面
 
 - [画面一覧](03_screens/index.md)
+
+## DB
+
+- [DB 設計](04_db/index.md)
+- [テーブル定義](04_db/tables.md)
