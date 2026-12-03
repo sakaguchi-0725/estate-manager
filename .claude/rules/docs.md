@@ -3,7 +3,7 @@
 ## 構成
 
 ```
-docs/                    # md のみ置く
+docs/                    # md のみ置く（05_api を除く）
 ├── index.md             # 目次
 ├── 00_requirements/     # 要件定義
 │   ├── 00_overview.md   # 利用者・スコープ・非機能要件
