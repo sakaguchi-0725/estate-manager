@@ -4,8 +4,17 @@ golangci-lint = '2.15.0'
 node = '26.13.1'
 pnpm = '12.23.0'
 "github:plantuml/plantuml" = { version = "1.2026.10", asset_pattern = "native-plantuml-linux-amd64-*.zip" }
+"npm:@redocly/cli" = "2.87.0"
 
 [tasks.puml-server]
 description = "VSCode の PlantUML プレビュー用ローカルサーバー"
 # WSL2 の localhost 転送は IPv6 形式の待ち受けを拾わないため IPv4 に固定する
 run = "plantuml -Djava.net.preferIPv4Stack=true -picoweb:18123:127.0.0.1"
+
+[tasks.api-lint]
+description = "API 仕様書を検証する"
+run = "redocly lint"
+
+[tasks.api-build]
+description = "API 仕様書の HTML を docs/05_api/openapi.html に生成する"
+run = "redocly build-docs main -o docs/05_api/openapi.html"

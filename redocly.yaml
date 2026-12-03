@@ -1,0 +1,36 @@
+apis:
+  main:
+    root: docs/05_api/openapi.yml
+extends:
+  - recommended
+rules:
+  info-license: off
+  paths-kebab-case: error
+  rule/operation-id-pascal-case:
+    subject:
+      type: Operation
+      property: operationId
+    assertions:
+      casing: PascalCase
+  rule/param-camel-case:
+    subject:
+      type: Parameter
+      property: name
+    where:
+      - subject:
+          type: Parameter
+          property: in
+        assertions:
+          enum: [query, path]
+    assertions:
+      casing: camelCase
+  rule/schema-property-camel-case:
+    subject:
+      type: SchemaProperties
+    assertions:
+      casing: camelCase
+  rule/no-put:
+    subject:
+      type: PathItem
+    assertions:
+      disallowed: [put]
