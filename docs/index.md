@@ -23,3 +23,7 @@
 
 - [DB 設計](04_db/index.md)
 - [テーブル定義](04_db/tables.md)
+
+## API
+
+- [API 仕様書](05_api/index.html)
