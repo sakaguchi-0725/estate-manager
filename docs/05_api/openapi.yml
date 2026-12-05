@@ -1,0 +1,122 @@
+openapi: 3.1.0
+info:
+  title: 不動産管理システム API
+  version: 1.0.0
+servers:
+  - url: /api
+tags:
+  - name: property
+    description: 物件
+  - name: line
+    description: 路線
+  - name: inquiry
+    description: 問い合わせ
+  - name: favorite
+    description: お気に入り
+  - name: user
+    description: ユーザー
+  - name: session
+    description: ログイン
+  - name: agency-store-application
+    x-displayName: store-application
+    description: 利用申請
+  - name: agency-session
+    x-displayName: session
+    description: ログイン
+  - name: agency-property
+    x-displayName: property
+    description: 物件
+  - name: agency-inquiry
+    x-displayName: inquiry
+    description: 問い合わせ
+  - name: agency-member
+    x-displayName: member
+    description: スタッフ
+  - name: admin-session
+    x-displayName: session
+    description: ログイン
+  - name: admin-store-application
+    x-displayName: store-application
+    description: 利用申請
+x-tagGroups:
+  - name: ゲスト・ユーザー
+    tags: [property, line, inquiry, favorite, user, session]
+  - name: 不動産管理店
+    tags: [agency-store-application, agency-session, agency-property, agency-inquiry, agency-member]
+  - name: システム管理者
+    tags: [admin-session, admin-store-application]
+paths:
+  /properties:
+    $ref: ./paths/property.yml#/paths/~1properties
+  /properties/{propertyId}:
+    $ref: ./paths/property.yml#/paths/~1properties~1{propertyId}
+  /lines:
+    $ref: ./paths/line.yml#/paths/~1lines
+  /properties/{propertyId}/inquiries:
+    $ref: ./paths/inquiry.yml#/paths/~1properties~1{propertyId}~1inquiries
+  /me/favorites:
+    $ref: ./paths/favorite.yml#/paths/~1me~1favorites
+  /me/favorites/{propertyId}:
+    $ref: ./paths/favorite.yml#/paths/~1me~1favorites~1{propertyId}
+  /users:
+    $ref: ./paths/user.yml#/paths/~1users
+  /me:
+    $ref: ./paths/user.yml#/paths/~1me
+  /session:
+    $ref: ./paths/session.yml#/paths/~1session
+  /session/verify:
+    $ref: ./paths/session.yml#/paths/~1session~1verify
+  /session/resend-code:
+    $ref: ./paths/session.yml#/paths/~1session~1resend-code
+  /agency/store-applications:
+    $ref: ./paths/agency/store-application.yml#/paths/~1agency~1store-applications
+  /agency/session:
+    $ref: ./paths/agency/session.yml#/paths/~1agency~1session
+  /agency/session/change-password:
+    $ref: ./paths/agency/session.yml#/paths/~1agency~1session~1change-password
+  /agency/session/verify:
+    $ref: ./paths/agency/session.yml#/paths/~1agency~1session~1verify
+  /agency/properties:
+    $ref: ./paths/agency/property.yml#/paths/~1agency~1properties
+  /agency/properties/{propertyId}:
+    $ref: ./paths/agency/property.yml#/paths/~1agency~1properties~1{propertyId}
+  /agency/properties/{propertyId}/publish:
+    $ref: ./paths/agency/property.yml#/paths/~1agency~1properties~1{propertyId}~1publish
+  /agency/properties/{propertyId}/unpublish:
+    $ref: ./paths/agency/property.yml#/paths/~1agency~1properties~1{propertyId}~1unpublish
+  /agency/image-uploads:
+    $ref: ./paths/agency/property.yml#/paths/~1agency~1image-uploads
+  /agency/inquiries:
+    $ref: ./paths/agency/inquiry.yml#/paths/~1agency~1inquiries
+  /agency/inquiries/{inquiryId}:
+    $ref: ./paths/agency/inquiry.yml#/paths/~1agency~1inquiries~1{inquiryId}
+  /agency/members:
+    $ref: ./paths/agency/member.yml#/paths/~1agency~1members
+  /agency/members/{memberId}:
+    $ref: ./paths/agency/member.yml#/paths/~1agency~1members~1{memberId}
+  /admin/session:
+    $ref: ./paths/admin/session.yml#/paths/~1admin~1session
+  /admin/session/verify:
+    $ref: ./paths/admin/session.yml#/paths/~1admin~1session~1verify
+  /admin/store-applications:
+    $ref: ./paths/admin/store-application.yml#/paths/~1admin~1store-applications
+  /admin/store-applications/{storeApplicationId}:
+    $ref: ./paths/admin/store-application.yml#/paths/~1admin~1store-applications~1{storeApplicationId}
+  /admin/store-applications/{storeApplicationId}/approve:
+    $ref: ./paths/admin/store-application.yml#/paths/~1admin~1store-applications~1{storeApplicationId}~1approve
+  /admin/store-applications/{storeApplicationId}/reject:
+    $ref: ./paths/admin/store-application.yml#/paths/~1admin~1store-applications~1{storeApplicationId}~1reject
+components:
+  securitySchemes:
+    userCookie:
+      type: apiKey
+      in: cookie
+      name: user_session
+    agencyCookie:
+      type: apiKey
+      in: cookie
+      name: agency_session
+    adminCookie:
+      type: apiKey
+      in: cookie
+      name: admin_session

@@ -1,0 +1,125 @@
+paths:
+  /agency/members:
+    get:
+      tags: [agency-member]
+      operationId: AgencyListMembers
+      summary: 自店舗のスタッフの一覧を取得する
+      description: 管理責任者だけが取得できる。登録の古い順に返す。
+      security:
+        - agencyCookie: []
+      parameters:
+        - $ref: ../../components/pagination.yml#/components/parameters/Page
+        - $ref: ../../components/pagination.yml#/components/parameters/PageSize
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgencyListMembersResponse'
+        '400':
+          $ref: ../../components/error.yml#/components/responses/InvalidArgument
+        '401':
+          $ref: ../../components/error.yml#/components/responses/Unauthenticated
+        '403':
+          $ref: ../../components/error.yml#/components/responses/PermissionDenied
+    post:
+      tags: [agency-member]
+      operationId: AgencyCreateMember
+      summary: 自店舗にスタッフを追加する
+      description: |
+        管理責任者だけが追加できる。
+        一般のスタッフとして登録し、アカウントを作成して仮パスワードをメールで送る。
+      security:
+        - agencyCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateMemberRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+        '400':
+          $ref: ../../components/error.yml#/components/responses/InvalidArgument
+        '401':
+          $ref: ../../components/error.yml#/components/responses/Unauthenticated
+        '403':
+          $ref: ../../components/error.yml#/components/responses/PermissionDenied
+        '409':
+          description: 'ALREADY_EXISTS: メールアドレスが店舗スタッフとして登録済み'
+          content:
+            application/json:
+              schema:
+                $ref: ../../components/error.yml#/components/schemas/Error
+  /agency/members/{memberId}:
+    delete:
+      tags: [agency-member]
+      operationId: AgencyDeleteMember
+      summary: 自店舗のスタッフを削除する
+      description: |
+        管理責任者だけが削除できる。管理責任者自身は削除できない。
+        アカウントも削除し、削除したスタッフのログイン状態は以降の操作で拒否する。
+      security:
+        - agencyCookie: []
+      parameters:
+        - name: memberId
+          in: path
+          required: true
+          description: 自店舗のスタッフ。他店舗のスタッフは 404
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: No Content
+        '401':
+          $ref: ../../components/error.yml#/components/responses/Unauthenticated
+        '403':
+          $ref: ../../components/error.yml#/components/responses/PermissionDenied
+        '404':
+          $ref: ../../components/error.yml#/components/responses/NotFound
+components:
+  schemas:
+    Member:
+      type: object
+      required: [id, lastName, firstName, email, role]
+      properties:
+        id:
+          type: string
+          format: uuid
+        lastName:
+          type: string
+        firstName:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          $ref: ../../components/staff.yml#/components/schemas/StaffRole
+    AgencyListMembersResponse:
+      type: object
+      required: [members, totalSize]
+      properties:
+        members:
+          type: array
+          items:
+            $ref: '#/components/schemas/Member'
+        totalSize:
+          $ref: ../../components/pagination.yml#/components/schemas/TotalSize
+    CreateMemberRequest:
+      type: object
+      required: [lastName, firstName, email]
+      properties:
+        lastName:
+          type: string
+        firstName:
+          type: string
+        email:
+          type: string
+          format: email

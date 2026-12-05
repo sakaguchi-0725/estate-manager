@@ -1,0 +1,38 @@
+components:
+  headers:
+    SetCookie:
+      description: ログイン状態を保持する Cookie
+      schema:
+        type: string
+  schemas:
+    CreateSessionRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+    VerifySessionRequest:
+      type: object
+      required: [code]
+      properties:
+        code:
+          type: string
+          pattern: '^[0-9]{6}$'
+    Session:
+      type: object
+      required: [status, email]
+      properties:
+        status:
+          type: string
+          enum: [ACTIVE, CODE_REQUIRED, EMAIL_VERIFICATION_REQUIRED]
+          description: |
+            - ACTIVE: ログイン済み
+            - CODE_REQUIRED: ワンタイムコードの入力待ち
+            - EMAIL_VERIFICATION_REQUIRED: 確認コードの入力待ち
+        email:
+          type: string
+          format: email

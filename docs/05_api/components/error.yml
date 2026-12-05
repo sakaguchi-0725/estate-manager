@@ -1,0 +1,45 @@
+components:
+  schemas:
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          $ref: '#/components/schemas/ErrorCode'
+        message:
+          type: string
+    ErrorCode:
+      type: string
+      enum:
+        - INVALID_ARGUMENT
+        - UNAUTHENTICATED
+        - PERMISSION_DENIED
+        - NOT_FOUND
+        - ALREADY_EXISTS
+        - FAILED_PRECONDITION
+        - RESOURCE_EXHAUSTED
+  responses:
+    InvalidArgument:
+      description: 'INVALID_ARGUMENT: 入力値が不正'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthenticated:
+      description: 'UNAUTHENTICATED: ログインしていない'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    PermissionDenied:
+      description: 'PERMISSION_DENIED: 権限がない'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: 'NOT_FOUND: リソースが存在しない'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

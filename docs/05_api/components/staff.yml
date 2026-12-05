@@ -1,0 +1,6 @@
+components:
+  schemas:
+    StaffRole:
+      type: string
+      enum: [MANAGER, GENERAL]
+      description: MANAGER は管理責任者

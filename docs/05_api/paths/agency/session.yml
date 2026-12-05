@@ -1,0 +1,164 @@
+paths:
+  /agency/session:
+    get:
+      tags: [agency-session]
+      operationId: AgencyGetSession
+      summary: ログイン状態を取得する
+      security:
+        - agencyCookie: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgencySession'
+        '401':
+          $ref: ../../components/error.yml#/components/responses/Unauthenticated
+    post:
+      tags: [agency-session]
+      operationId: AgencyCreateSession
+      summary: ログインする
+      description: |
+        status に応じた操作でログインを続ける。
+        - NEW_PASSWORD_REQUIRED: AgencyChangeSessionPassword
+        - CODE_REQUIRED: AgencyVerifySession
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/session.yml#/components/schemas/CreateSessionRequest
+      responses:
+        '201':
+          description: Created
+          headers:
+            Set-Cookie:
+              $ref: ../../components/session.yml#/components/headers/SetCookie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgencySession'
+        '400':
+          $ref: ../../components/error.yml#/components/responses/InvalidArgument
+        '401':
+          description: 'UNAUTHENTICATED: メールアドレスまたはパスワードが正しくない。どちらが誤りかは区別しない'
+          content:
+            application/json:
+              schema:
+                $ref: ../../components/error.yml#/components/schemas/Error
+    delete:
+      tags: [agency-session]
+      operationId: AgencyDeleteSession
+      summary: ログアウトする
+      description: ログイン状態を無効にし、以降は同じ Cookie で操作できなくする。
+      security:
+        - agencyCookie: []
+      responses:
+        '204':
+          description: No Content
+          headers:
+            Set-Cookie:
+              $ref: ../../components/session.yml#/components/headers/SetCookie
+        '401':
+          $ref: ../../components/error.yml#/components/responses/Unauthenticated
+  /agency/session/change-password:
+    post:
+      tags: [agency-session]
+      operationId: AgencyChangeSessionPassword
+      summary: 仮パスワードを変更する
+      description: 変更後、ワンタイムコードをメールで送る。
+      security:
+        - agencyCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgencyChangeSessionPasswordRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgencySession'
+        '400':
+          $ref: ../../components/error.yml#/components/responses/InvalidArgument
+        '401':
+          $ref: ../../components/error.yml#/components/responses/Unauthenticated
+        '409':
+          description: 'FAILED_PRECONDITION: 仮パスワードの変更待ちでない'
+          content:
+            application/json:
+              schema:
+                $ref: ../../components/error.yml#/components/schemas/Error
+  /agency/session/verify:
+    post:
+      tags: [agency-session]
+      operationId: AgencyVerifySession
+      summary: ワンタイムコードを確認する
+      security:
+        - agencyCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/session.yml#/components/schemas/VerifySessionRequest
+      responses:
+        '200':
+          description: OK
+          headers:
+            Set-Cookie:
+              $ref: ../../components/session.yml#/components/headers/SetCookie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgencySession'
+        '400':
+          description: 'INVALID_ARGUMENT: コードが正しくない。再入力できる'
+          content:
+            application/json:
+              schema:
+                $ref: ../../components/error.yml#/components/schemas/Error
+        '401':
+          $ref: ../../components/error.yml#/components/responses/Unauthenticated
+        '409':
+          description: 'FAILED_PRECONDITION: コードの入力待ちでない、またはコードの有効期限切れ'
+          content:
+            application/json:
+              schema:
+                $ref: ../../components/error.yml#/components/schemas/Error
+components:
+  schemas:
+    AgencySession:
+      type: object
+      required: [status, email, lastName, firstName, role, storeName]
+      properties:
+        status:
+          type: string
+          enum: [ACTIVE, NEW_PASSWORD_REQUIRED, CODE_REQUIRED]
+          description: |
+            - ACTIVE: ログイン済み
+            - NEW_PASSWORD_REQUIRED: 仮パスワードの変更待ち
+            - CODE_REQUIRED: ワンタイムコードの入力待ち
+        email:
+          type: string
+          format: email
+        lastName:
+          type: string
+        firstName:
+          type: string
+        role:
+          $ref: ../../components/staff.yml#/components/schemas/StaffRole
+        storeName:
+          type: string
+    AgencyChangeSessionPasswordRequest:
+      type: object
+      required: [newPassword]
+      properties:
+        newPassword:
+          type: string
+          format: password

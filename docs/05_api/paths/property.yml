@@ -1,0 +1,155 @@
+paths:
+  /properties:
+    get:
+      tags: [property]
+      operationId: ListProperties
+      summary: 物件を検索する
+      description: 公開中の物件を、登録の新しい順に返す。
+      security: []
+      parameters:
+        - name: stationIds
+          in: query
+          description: いずれかを最寄り駅に持つ物件に絞る。maxWalkMinutes と併用すると、同じ最寄り駅で両方を満たす物件に絞る
+          style: form
+          explode: false
+          schema:
+            type: array
+            items:
+              type: integer
+              format: int64
+        - name: minRent
+          in: query
+          description: 円。管理費を含まない
+          schema:
+            type: integer
+            minimum: 0
+        - name: maxRent
+          in: query
+          description: 円。管理費を含まない
+          schema:
+            type: integer
+            minimum: 0
+        - name: layouts
+          in: query
+          style: form
+          explode: false
+          schema:
+            type: array
+            items:
+              $ref: ../components/property.yml#/components/schemas/Layout
+        - name: maxWalkMinutes
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+        - $ref: ../components/pagination.yml#/components/parameters/Page
+        - $ref: ../components/pagination.yml#/components/parameters/PageSize
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListPropertiesResponse'
+        '400':
+          $ref: ../components/error.yml#/components/responses/InvalidArgument
+  /properties/{propertyId}:
+    get:
+      tags: [property]
+      operationId: GetProperty
+      summary: 物件の詳細を取得する
+      description: お気に入りや閲覧履歴から掲載終了の物件を開けるよう、非公開の物件も返す。
+      security:
+        - {}
+        - userCookie: []
+      parameters:
+        - name: propertyId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Property'
+        '404':
+          $ref: ../components/error.yml#/components/responses/NotFound
+components:
+  schemas:
+    Property:
+      type: object
+      required:
+        - id
+        - storeId
+        - storeName
+        - storeAddress
+        - name
+        - address
+        - rent
+        - managementFee
+        - deposit
+        - keyMoney
+        - layout
+        - status
+        - nearestStations
+        - imageUrls
+        - favorited
+      properties:
+        id:
+          type: string
+          format: uuid
+        storeId:
+          type: string
+          format: uuid
+        storeName:
+          type: string
+        storeAddress:
+          type: string
+        name:
+          type: string
+        address:
+          type: string
+        rent:
+          type: integer
+          description: 月額賃料（円）。管理費を含まない
+        managementFee:
+          type: integer
+          description: 月額（円）
+        deposit:
+          type: integer
+          description: 円
+        keyMoney:
+          type: integer
+          description: 円
+        layout:
+          $ref: ../components/property.yml#/components/schemas/Layout
+        status:
+          $ref: ../components/property.yml#/components/schemas/PropertyStatus
+        nearestStations:
+          type: array
+          description: 徒歩分数の短い順
+          items:
+            $ref: ../components/property.yml#/components/schemas/NearestStation
+        imageUrls:
+          type: array
+          description: 表示順
+          items:
+            type: string
+            format: uri
+        favorited:
+          type: boolean
+          description: ログイン中のユーザーがお気に入りに登録しているか。ログインしていなければ false
+    ListPropertiesResponse:
+      type: object
+      required: [properties, totalSize]
+      properties:
+        properties:
+          type: array
+          items:
+            $ref: ../components/property.yml#/components/schemas/PropertySummary
+        totalSize:
+          $ref: ../components/pagination.yml#/components/schemas/TotalSize

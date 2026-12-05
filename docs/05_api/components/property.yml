@@ -1,0 +1,48 @@
+components:
+  schemas:
+    PropertySummary:
+      type: object
+      required: [id, name, address, rent, managementFee, layout, status, nearestStation, imageUrl]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        address:
+          type: string
+        rent:
+          type: integer
+          description: 月額賃料（円）。管理費を含まない
+        managementFee:
+          type: integer
+          description: 月額（円）
+        layout:
+          $ref: '#/components/schemas/Layout'
+        status:
+          $ref: '#/components/schemas/PropertyStatus'
+        nearestStation:
+          $ref: '#/components/schemas/NearestStation'
+          description: 徒歩分数が最も短い最寄り駅
+        imageUrl:
+          type: [string, 'null']
+          format: uri
+          description: 表示順が1の画像。画像がなければ null
+    NearestStation:
+      type: object
+      required: [stationId, stationName, walkMinutes]
+      properties:
+        stationId:
+          type: integer
+          format: int64
+        stationName:
+          type: string
+        walkMinutes:
+          type: integer
+          minimum: 1
+    Layout:
+      type: string
+      enum: ['1R', '1K', '1DK', '1LDK', '2K', '2DK', '2LDK', 3LDK_OR_MORE]
+    PropertyStatus:
+      type: string
+      enum: [PUBLISHED, UNPUBLISHED]

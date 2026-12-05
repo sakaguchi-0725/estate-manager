@@ -1,0 +1,370 @@
+paths:
+  /agency/properties:
+    get:
+      tags: [agency-property]
+      operationId: AgencyListProperties
+      summary: 自店舗の物件の一覧を取得する
+      description: 非公開の物件も含め、登録の新しい順に返す。
+      security:
+        - agencyCookie: []
+      parameters:
+        - $ref: ../../components/pagination.yml#/components/parameters/Page
+        - $ref: ../../components/pagination.yml#/components/parameters/PageSize
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgencyListPropertiesResponse'
+        '400':
+          $ref: ../../components/error.yml#/components/responses/InvalidArgument
+        '401':
+          $ref: ../../components/error.yml#/components/responses/Unauthenticated
+    post:
+      tags: [agency-property]
+      operationId: AgencyCreateProperty
+      summary: 物件を登録する
+      description: 非公開で登録する。
+      security:
+        - agencyCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePropertyRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgencyProperty'
+        '400':
+          $ref: ../../components/error.yml#/components/responses/InvalidArgument
+        '401':
+          $ref: ../../components/error.yml#/components/responses/Unauthenticated
+  /agency/properties/{propertyId}:
+    parameters:
+      - $ref: '#/components/parameters/PropertyId'
+    get:
+      tags: [agency-property]
+      operationId: AgencyGetProperty
+      summary: 物件を取得する
+      security:
+        - agencyCookie: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgencyProperty'
+        '401':
+          $ref: ../../components/error.yml#/components/responses/Unauthenticated
+        '404':
+          $ref: ../../components/error.yml#/components/responses/NotFound
+    patch:
+      tags: [agency-property]
+      operationId: AgencyUpdateProperty
+      summary: 物件を編集する
+      security:
+        - agencyCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatePropertyRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgencyProperty'
+        '400':
+          $ref: ../../components/error.yml#/components/responses/InvalidArgument
+        '401':
+          $ref: ../../components/error.yml#/components/responses/Unauthenticated
+        '404':
+          $ref: ../../components/error.yml#/components/responses/NotFound
+  /agency/properties/{propertyId}/publish:
+    post:
+      tags: [agency-property]
+      operationId: AgencyPublishProperty
+      summary: 物件を公開する
+      security:
+        - agencyCookie: []
+      parameters:
+        - $ref: '#/components/parameters/PropertyId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgencyProperty'
+        '401':
+          $ref: ../../components/error.yml#/components/responses/Unauthenticated
+        '404':
+          $ref: ../../components/error.yml#/components/responses/NotFound
+        '409':
+          description: 'FAILED_PRECONDITION: 公開中の物件'
+          content:
+            application/json:
+              schema:
+                $ref: ../../components/error.yml#/components/schemas/Error
+  /agency/properties/{propertyId}/unpublish:
+    post:
+      tags: [agency-property]
+      operationId: AgencyUnpublishProperty
+      summary: 物件を非公開にする
+      security:
+        - agencyCookie: []
+      parameters:
+        - $ref: '#/components/parameters/PropertyId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgencyProperty'
+        '401':
+          $ref: ../../components/error.yml#/components/responses/Unauthenticated
+        '404':
+          $ref: ../../components/error.yml#/components/responses/NotFound
+        '409':
+          description: 'FAILED_PRECONDITION: 非公開の物件'
+          content:
+            application/json:
+              schema:
+                $ref: ../../components/error.yml#/components/schemas/Error
+  /agency/image-uploads:
+    post:
+      tags: [agency-property]
+      operationId: AgencyCreateImageUpload
+      summary: 物件画像のアップロード先を発行する
+      description: |
+        画像ストレージへ直接アップロードするための署名付き URL を発行する。
+        url に fields と画像ファイルを multipart/form-data で POST し、返った id を物件の imageIds に指定する。
+        10MB を超える画像は画像ストレージが拒否する。
+      security:
+        - agencyCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateImageUploadRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImageUpload'
+        '400':
+          $ref: ../../components/error.yml#/components/responses/InvalidArgument
+        '401':
+          $ref: ../../components/error.yml#/components/responses/Unauthenticated
+components:
+  parameters:
+    PropertyId:
+      name: propertyId
+      in: path
+      required: true
+      description: 自店舗の物件。他店舗の物件は 404
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    AgencyProperty:
+      type: object
+      required:
+        - id
+        - name
+        - address
+        - rent
+        - managementFee
+        - deposit
+        - keyMoney
+        - layout
+        - status
+        - nearestStations
+        - images
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        address:
+          type: string
+        rent:
+          type: integer
+          description: 月額賃料（円）。管理費を含まない
+        managementFee:
+          type: integer
+          description: 月額（円）
+        deposit:
+          type: integer
+          description: 円
+        keyMoney:
+          type: integer
+          description: 円
+        layout:
+          $ref: ../../components/property.yml#/components/schemas/Layout
+        status:
+          $ref: ../../components/property.yml#/components/schemas/PropertyStatus
+        nearestStations:
+          type: array
+          description: 徒歩分数の短い順
+          items:
+            $ref: ../../components/property.yml#/components/schemas/NearestStation
+        images:
+          type: array
+          description: 表示順
+          items:
+            $ref: '#/components/schemas/PropertyImage'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    PropertyImage:
+      type: object
+      required: [id, url]
+      properties:
+        id:
+          type: string
+          format: uuid
+        url:
+          type: string
+          format: uri
+    AgencyListPropertiesResponse:
+      type: object
+      required: [properties, totalSize]
+      properties:
+        properties:
+          type: array
+          items:
+            $ref: ../../components/property.yml#/components/schemas/PropertySummary
+        totalSize:
+          $ref: ../../components/pagination.yml#/components/schemas/TotalSize
+    CreatePropertyRequest:
+      type: object
+      required: [name, address, rent, managementFee, deposit, keyMoney, layout, nearestStations]
+      properties:
+        name:
+          type: string
+        address:
+          type: string
+        rent:
+          type: integer
+          minimum: 0
+          description: 月額賃料（円）。管理費を含まない
+        managementFee:
+          type: integer
+          minimum: 0
+          description: 月額（円）
+        deposit:
+          type: integer
+          minimum: 0
+          description: 円
+        keyMoney:
+          type: integer
+          minimum: 0
+          description: 円
+        layout:
+          $ref: ../../components/property.yml#/components/schemas/Layout
+        nearestStations:
+          $ref: '#/components/schemas/NearestStationsInput'
+        imageIds:
+          $ref: '#/components/schemas/ImageIdsInput'
+    UpdatePropertyRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        address:
+          type: string
+        rent:
+          type: integer
+          minimum: 0
+          description: 月額賃料（円）。管理費を含まない
+        managementFee:
+          type: integer
+          minimum: 0
+          description: 月額（円）
+        deposit:
+          type: integer
+          minimum: 0
+          description: 円
+        keyMoney:
+          type: integer
+          minimum: 0
+          description: 円
+        layout:
+          $ref: ../../components/property.yml#/components/schemas/Layout
+        nearestStations:
+          $ref: '#/components/schemas/NearestStationsInput'
+        imageIds:
+          $ref: '#/components/schemas/ImageIdsInput'
+    NearestStationsInput:
+      type: array
+      description: 送った内容で置き換える
+      minItems: 1
+      maxItems: 3
+      items:
+        type: object
+        required: [stationId, walkMinutes]
+        properties:
+          stationId:
+            type: integer
+            format: int64
+          walkMinutes:
+            type: integer
+            minimum: 1
+    ImageIdsInput:
+      type: array
+      description: |
+        表示順に並べた画像の ID。既存画像の ID か、AgencyCreateImageUpload で得た ID を指定する。
+        送った内容で置き換え、含めなかった既存画像は削除する。
+      maxItems: 10
+      uniqueItems: true
+      items:
+        type: string
+        format: uuid
+    CreateImageUploadRequest:
+      type: object
+      required: [contentType]
+      properties:
+        contentType:
+          type: string
+          enum: [image/jpeg, image/png]
+    ImageUpload:
+      type: object
+      required: [id, url, fields, expiresAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        url:
+          type: string
+          format: uri
+          description: アップロード先
+        fields:
+          type: object
+          description: アップロード時にフォームへ含める項目
+          additionalProperties:
+            type: string
+        expiresAt:
+          type: string
+          format: date-time
+          description: アップロードと物件の保存をこの日時までに行う

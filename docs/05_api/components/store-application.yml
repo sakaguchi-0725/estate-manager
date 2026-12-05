@@ -1,0 +1,78 @@
+components:
+  schemas:
+    StoreApplication:
+      type: object
+      required:
+        - id
+        - storeName
+        - address
+        - licenseAuthority
+        - licenseRenewalCount
+        - licenseNumber
+        - managerLastName
+        - managerFirstName
+        - managerEmail
+        - status
+        - reviewerId
+        - reviewedAt
+        - rejectionReason
+        - storeId
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        storeName:
+          type: string
+        address:
+          type: string
+        licenseAuthority:
+          $ref: '#/components/schemas/LicenseAuthority'
+        licenseRenewalCount:
+          $ref: '#/components/schemas/LicenseRenewalCount'
+        licenseNumber:
+          type: integer
+        managerLastName:
+          type: string
+        managerFirstName:
+          type: string
+        managerEmail:
+          type: string
+          format: email
+        status:
+          $ref: '#/components/schemas/StoreApplicationStatus'
+        reviewerId:
+          type: [string, 'null']
+          format: uuid
+          description: 審査したシステム管理者。審査中は null
+        reviewedAt:
+          type: [string, 'null']
+          format: date-time
+          description: 審査中は null
+        rejectionReason:
+          type: [string, 'null']
+          description: 却下のときだけ値を持つ
+        storeId:
+          type: [string, 'null']
+          format: uuid
+          description: 承認で作成した店舗。承認のときだけ値を持つ
+        createdAt:
+          type: string
+          format: date-time
+          description: 申請日時
+        updatedAt:
+          type: string
+          format: date-time
+    StoreApplicationStatus:
+      type: string
+      enum: [PENDING, APPROVED, REJECTED]
+    LicenseAuthority:
+      type: integer
+      minimum: 0
+      maximum: 47
+      description: 免許権者。0 が国土交通大臣、1〜47 が都道府県知事（JIS X 0401 の都道府県コード）
+    LicenseRenewalCount:
+      type: integer
+      minimum: 1
+      description: 免許の更新回数。免許番号の括弧内の数字

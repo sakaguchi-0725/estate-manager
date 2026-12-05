@@ -1,0 +1,95 @@
+paths:
+  /properties/{propertyId}/inquiries:
+    post:
+      tags: [inquiry]
+      operationId: CreateInquiry
+      summary: 物件について問い合わせる
+      description: |
+        ログイン中のユーザーが送った問い合わせは、そのユーザーに紐づけて記録する。
+        受け付けたら物件を扱う店舗の店舗スタッフ全員にメールで知らせる。メールを送れなくても受け付ける。
+      security:
+        - {}
+        - userCookie: []
+      parameters:
+        - name: propertyId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateInquiryRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Inquiry'
+        '400':
+          $ref: ../components/error.yml#/components/responses/InvalidArgument
+        '404':
+          $ref: ../components/error.yml#/components/responses/NotFound
+        '409':
+          description: 'FAILED_PRECONDITION: 非公開の物件'
+          content:
+            application/json:
+              schema:
+                $ref: ../components/error.yml#/components/schemas/Error
+        '429':
+          description: 'RESOURCE_EXHAUSTED: 同じ送信元から1時間に5件を超えて送信した'
+          headers:
+            Retry-After:
+              description: 送り直せるまでの秒数
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                $ref: ../components/error.yml#/components/schemas/Error
+components:
+  schemas:
+    Inquiry:
+      type: object
+      required: [id, propertyId, lastName, firstName, email, phone, body, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        propertyId:
+          type: string
+          format: uuid
+        lastName:
+          type: string
+        firstName:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type: [string, 'null']
+        body:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+          description: 送信日時
+    CreateInquiryRequest:
+      type: object
+      required: [lastName, firstName, email, body]
+      properties:
+        lastName:
+          type: string
+        firstName:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+        body:
+          type: string

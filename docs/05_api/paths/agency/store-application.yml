@@ -1,0 +1,54 @@
+paths:
+  /agency/store-applications:
+    post:
+      tags: [agency-store-application]
+      operationId: AgencyCreateStoreApplication
+      summary: 店舗として利用を申請する
+      description: ログインせずに申請する。同じ免許番号の申請があっても、新しい申請として受け付ける。
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgencyCreateStoreApplicationRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: ../../components/store-application.yml#/components/schemas/StoreApplication
+        '400':
+          $ref: ../../components/error.yml#/components/responses/InvalidArgument
+components:
+  schemas:
+    AgencyCreateStoreApplicationRequest:
+      type: object
+      required:
+        - storeName
+        - address
+        - licenseAuthority
+        - licenseRenewalCount
+        - licenseNumber
+        - managerLastName
+        - managerFirstName
+        - managerEmail
+      properties:
+        storeName:
+          type: string
+        address:
+          type: string
+        licenseAuthority:
+          $ref: ../../components/store-application.yml#/components/schemas/LicenseAuthority
+        licenseRenewalCount:
+          $ref: ../../components/store-application.yml#/components/schemas/LicenseRenewalCount
+        licenseNumber:
+          type: integer
+        managerLastName:
+          type: string
+        managerFirstName:
+          type: string
+        managerEmail:
+          type: string
+          format: email

@@ -1,0 +1,22 @@
+components:
+  parameters:
+    Page:
+      name: page
+      in: query
+      description: 1始まり
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PageSize:
+      name: pageSize
+      in: query
+      description: 100 を超える値は 100 として扱う
+      schema:
+        type: integer
+        minimum: 1
+        default: 20
+  schemas:
+    TotalSize:
+      type: integer
+      description: 絞り込み後の件数

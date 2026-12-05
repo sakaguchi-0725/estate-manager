@@ -1,0 +1,147 @@
+paths:
+  /admin/store-applications:
+    get:
+      tags: [admin-store-application]
+      operationId: AdminListStoreApplications
+      summary: 利用申請の一覧を取得する
+      description: |
+        申請日時の新しい順に返す。
+        同じ免許番号の過去の申請は licenseAuthority と licenseNumber で絞り込んで取得する。免許の更新回数は問わない。
+      security:
+        - adminCookie: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: ../../components/store-application.yml#/components/schemas/StoreApplicationStatus
+        - name: licenseAuthority
+          in: query
+          schema:
+            $ref: ../../components/store-application.yml#/components/schemas/LicenseAuthority
+        - name: licenseNumber
+          in: query
+          schema:
+            type: integer
+        - $ref: ../../components/pagination.yml#/components/parameters/Page
+        - $ref: ../../components/pagination.yml#/components/parameters/PageSize
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminListStoreApplicationsResponse'
+        '400':
+          $ref: ../../components/error.yml#/components/responses/InvalidArgument
+        '401':
+          $ref: ../../components/error.yml#/components/responses/Unauthenticated
+  /admin/store-applications/{storeApplicationId}:
+    get:
+      tags: [admin-store-application]
+      operationId: AdminGetStoreApplication
+      summary: 利用申請の詳細を取得する
+      security:
+        - adminCookie: []
+      parameters:
+        - $ref: '#/components/parameters/StoreApplicationId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../../components/store-application.yml#/components/schemas/StoreApplication
+        '401':
+          $ref: ../../components/error.yml#/components/responses/Unauthenticated
+        '404':
+          $ref: ../../components/error.yml#/components/responses/NotFound
+  /admin/store-applications/{storeApplicationId}/approve:
+    post:
+      tags: [admin-store-application]
+      operationId: AdminApproveStoreApplication
+      summary: 利用申請を承認する
+      description: 申請の内容で店舗と管理責任者のアカウントを作成し、管理責任者に仮パスワードをメールで送る。
+      security:
+        - adminCookie: []
+      parameters:
+        - $ref: '#/components/parameters/StoreApplicationId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../../components/store-application.yml#/components/schemas/StoreApplication
+        '401':
+          $ref: ../../components/error.yml#/components/responses/Unauthenticated
+        '404':
+          $ref: ../../components/error.yml#/components/responses/NotFound
+        '409':
+          description: |
+            - FAILED_PRECONDITION: 審査済みの申請
+            - ALREADY_EXISTS: 管理責任者のメールアドレスが店舗スタッフとして登録済み
+          content:
+            application/json:
+              schema:
+                $ref: ../../components/error.yml#/components/schemas/Error
+  /admin/store-applications/{storeApplicationId}/reject:
+    post:
+      tags: [admin-store-application]
+      operationId: AdminRejectStoreApplication
+      summary: 利用申請を却下する
+      description: 却下理由を管理責任者にメールで送る。メールを送れなくても却下する。
+      security:
+        - adminCookie: []
+      parameters:
+        - $ref: '#/components/parameters/StoreApplicationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminRejectStoreApplicationRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../../components/store-application.yml#/components/schemas/StoreApplication
+        '400':
+          $ref: ../../components/error.yml#/components/responses/InvalidArgument
+        '401':
+          $ref: ../../components/error.yml#/components/responses/Unauthenticated
+        '404':
+          $ref: ../../components/error.yml#/components/responses/NotFound
+        '409':
+          description: 'FAILED_PRECONDITION: 審査済みの申請'
+          content:
+            application/json:
+              schema:
+                $ref: ../../components/error.yml#/components/schemas/Error
+components:
+  parameters:
+    StoreApplicationId:
+      name: storeApplicationId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    AdminListStoreApplicationsResponse:
+      type: object
+      required: [storeApplications, totalSize]
+      properties:
+        storeApplications:
+          type: array
+          items:
+            $ref: ../../components/store-application.yml#/components/schemas/StoreApplication
+        totalSize:
+          $ref: ../../components/pagination.yml#/components/schemas/TotalSize
+    AdminRejectStoreApplicationRequest:
+      type: object
+      required: [rejectionReason]
+      properties:
+        rejectionReason:
+          type: string

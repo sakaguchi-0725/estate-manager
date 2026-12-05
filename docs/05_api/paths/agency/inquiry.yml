@@ -1,0 +1,88 @@
+paths:
+  /agency/inquiries:
+    get:
+      tags: [agency-inquiry]
+      operationId: AgencyListInquiries
+      summary: 自店舗の物件への問い合わせの一覧を取得する
+      description: 送信日時の新しい順に返す。非公開の物件への問い合わせも含む。
+      security:
+        - agencyCookie: []
+      parameters:
+        - $ref: ../../components/pagination.yml#/components/parameters/Page
+        - $ref: ../../components/pagination.yml#/components/parameters/PageSize
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgencyListInquiriesResponse'
+        '400':
+          $ref: ../../components/error.yml#/components/responses/InvalidArgument
+        '401':
+          $ref: ../../components/error.yml#/components/responses/Unauthenticated
+  /agency/inquiries/{inquiryId}:
+    get:
+      tags: [agency-inquiry]
+      operationId: AgencyGetInquiry
+      summary: 問い合わせの詳細を取得する
+      security:
+        - agencyCookie: []
+      parameters:
+        - name: inquiryId
+          in: path
+          required: true
+          description: 自店舗の物件への問い合わせ。それ以外は 404
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgencyInquiry'
+        '401':
+          $ref: ../../components/error.yml#/components/responses/Unauthenticated
+        '404':
+          $ref: ../../components/error.yml#/components/responses/NotFound
+components:
+  schemas:
+    AgencyInquiry:
+      type: object
+      required: [id, propertyId, propertyName, lastName, firstName, email, phone, body, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        propertyId:
+          type: string
+          format: uuid
+        propertyName:
+          type: string
+        lastName:
+          type: string
+        firstName:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type: [string, 'null']
+        body:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+          description: 送信日時
+    AgencyListInquiriesResponse:
+      type: object
+      required: [inquiries, totalSize]
+      properties:
+        inquiries:
+          type: array
+          items:
+            $ref: '#/components/schemas/AgencyInquiry'
+        totalSize:
+          $ref: ../../components/pagination.yml#/components/schemas/TotalSize
