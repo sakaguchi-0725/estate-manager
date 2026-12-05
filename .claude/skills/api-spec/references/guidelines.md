@@ -4,14 +4,16 @@
 
 ```
 docs/05_api/
-├── openapi.yml     # ルート。info・security・tags と paths の $ref だけを書く
-├── paths/          # ドメイン単位で1ファイル（例: auth.yml, property.yml）
-└── components/     # 複数ドメインで使う型・パラメータ・レスポンス（例: error.yml）
+├── openapi.yml     # ルート。info・securitySchemes・tags と paths の $ref だけを書く
+├── paths/          # ゲスト・ユーザー用。ドメイン単位で1ファイル（例: property.yml）
+│   ├── agency/     # 不動産管理店用（例: agency/property.yml）
+│   └── admin/      # システム管理者用（例: admin/store-application.yml）
+└── components/     # 複数のファイルで使う型・パラメータ・レスポンス（例: error.yml）
 ```
 
 - ドメインファイルは `paths` と `components` をトップレベルに持つ
-- 1ドメインでしか使わない型は、そのドメインファイルの `components` に書く
-- 2つ目のドメインで必要になった型だけ `components/` に移す
+- 1ファイルでしか使わない型は、そのファイルの `components` に書く
+- 2つ目のファイルで必要になった型だけ `components/` に移す
 - `openapi.yml` からは JSON ポインタで参照する。パスの `/` は `~1` と書く
 
 ```yaml
@@ -28,8 +30,8 @@ paths:
 | パスパラメータ | camelCase。`{リソースの単数形}Id` | `{propertyId}` |
 | クエリパラメータ | camelCase | `pageSize` |
 | ボディのフィールド | camelCase | `nearestStation` |
-| operationId | PascalCase | `ListProperties` |
-| スキーマ | PascalCase。単数形 | `Property` |
+| operationId | PascalCase。不動産管理店用は `Agency`、システム管理者用は `Admin` を先頭に付ける | `ListProperties`, `AgencyListProperties` |
+| スキーマ | PascalCase。単数形。アクター間で同名になるときは `Agency`・`Admin` を先頭に付ける | `Property`, `AgencyProperty` |
 | Enum の値 | UPPER_SNAKE_CASE | `PUBLISHED` |
 
 フィールド名:
@@ -42,11 +44,19 @@ paths:
 
 ## パス
 
+アクターごとにパスを分ける。アクターごとに認証基盤（UserPool）と Cookie が分かれ、返す範囲・項目も違うため。
+
+| アクター | プレフィックス | 例 |
+|---|---|---|
+| ゲスト・ユーザー | なし | `/properties` |
+| 不動産管理店 | `/agency` | `/agency/properties` |
+| システム管理者 | `/admin` | `/admin/store-applications` |
+
+- 同じリソースでもアクターごとに別の操作にする。1つの操作で呼び出し元によって返す範囲を変えない（例: `GET /properties` は公開中の物件、`GET /agency/properties` は自店舗の全物件）
+- ログイン不要で返す内容がアクターによらない操作（路線一覧など）はプレフィックスなしにだけ置く
+- アクターのスコープ（店舗スタッフの自店舗、ユーザー本人）はログイン状態から決め、パスに含めない（例: `/agency/inquiries`、`/me/favorites`）
 - バージョン（`/v1`）を付けない
-- 親子関係は入れ子で表す（例: `/stores/{storeId}/staff/{staffId}`）
-- 親は「一覧する単位」で選ぶ。所有関係と一覧の単位がずれる場合は一覧の単位を親にする
-- 複数の単位で一覧されるリソースはトップレベルに置き、親はクエリで絞る（例: 物件をゲストは全店舗分、店舗スタッフは自店舗分で一覧する → `GET /properties?storeId=`）
-- ログイン中の利用者に属するリソースは `/me` の下に置く（例: `/me/favorites`）
+- 親子関係は入れ子で表す（例: `/properties/{propertyId}/inquiries`）
 
 ## 操作
 
@@ -79,13 +89,14 @@ paths:
 
 - ページングは `page`（1始まり、既定 1）と `pageSize`（既定 20、上限 100、上限を超えたら上限に丸める）
 - レスポンスは `{ リソースの複数形: [...], totalSize }`。`totalSize` は絞り込み後の件数
-- 絞り込みは項目ごとのクエリにする（例: `minRent`, `storeId`）
+- 絞り込みは項目ごとのクエリにする（例: `minRent`, `status`）
 - 並び順は `orderBy`。`フィールド名` で昇順、`フィールド名 desc` で降順、カンマ区切りで複数指定する。指定できるフィールドと既定の並び順を `description` に書く
 
 ## 認証
 
-- `openapi.yml` で HttpOnly Cookie の `securitySchemes`（`cookieAuth`）を定義し、ルートの `security` に設定して全操作をログイン必須にする
-- ログインせずに使える操作だけ `security: []` で上書きする
+- `openapi.yml` でアクターごとに HttpOnly Cookie の `securitySchemes`（`userCookie`・`agencyCookie`・`adminCookie`）を定義する
+- ルートに `security` を置かず、全操作に `security` を書く
+- ログイン不要の操作は `security: []`、ログインしてもしなくても使える操作は `security: [{}, {userCookie: []}]` にする
 
 ## エラー
 
@@ -95,8 +106,8 @@ paths:
 |---|---|---|
 | 400 | `INVALID_ARGUMENT` | 入力値が不正 |
 | 401 | `UNAUTHENTICATED` | ログインしていない |
-| 403 | `PERMISSION_DENIED` | 権限がない。リソースの存在より先に判定する |
-| 404 | `NOT_FOUND` | リソースが存在しない |
+| 403 | `PERMISSION_DENIED` | 権限がない（例: 一般のスタッフが管理責任者用の操作をする）。リソースの存在より先に判定する |
+| 404 | `NOT_FOUND` | リソースが存在しない。アクターのスコープ外のリソース（他店舗の物件など）も含む |
 | 409 | `ALREADY_EXISTS` | 同じリソースがすでにある |
 | 409 | `FAILED_PRECONDITION` | 今の状態ではその操作ができない |
 
@@ -108,8 +119,9 @@ paths:
 
 ## 記述
 
-- `tags` はドメイン名。`openapi.yml` の `tags` に日本語の説明を付けて登録する
-- `summary` はユースケース名
+- `tags` はドメイン名。不動産管理店用は `agency-`、システム管理者用は `admin-` を先頭に付ける（例: `agency-property`）
+- `openapi.yml` の `tags` に日本語の説明を付けて登録し、`x-tagGroups` でアクターごとにまとめる。表示名は `x-displayName` で接頭辞を除いたドメイン名にする（タグ名は文書内で一意にする必要があるため、名前からは接頭辞を外せない）
+- `summary` は操作の内容を「〜する」で書く（例: `物件を公開する`）。同じタグの中で同じ summary を付けない
 - 操作の `description` は、summary・パス・スキーマから読み取れない振る舞い（返す範囲、条件付きの権限など）があるときだけ書く
 - フィールド・パラメータの `description` は、名前と型から読み取れないこと（単位、値の範囲、業務上の意味）があるときだけ書く
 - 成功レスポンスの `description` は `OK`・`Created`・`No Content` にする

@@ -33,10 +33,10 @@ Step 1 の情報を踏まえて不明瞭な仕様を洗い出す。
 
 ## Step 3. ファイル生成
 
-1. `docs/05_api/paths/{ドメイン}.yml` を作成・更新する
-2. `openapi.yml` の `paths` に `$ref` を、`tags` にドメインを追加する
+1. アクターに応じて `docs/05_api/paths/{ドメイン}.yml`・`paths/agency/{ドメイン}.yml`・`paths/admin/{ドメイン}.yml` を作成・更新する
+2. `openapi.yml` の `paths` に `$ref` を、`tags` と `x-tagGroups` にタグを追加する
 3. 新しく使うエラーコードを `components/error.yml` の `ErrorCode` に追加する
-4. 他ドメインの型が必要になったら `components/` に移し、両方から `$ref` する
+4. 他のファイルの型が必要になったら `components/` に移し、両方から `$ref` する
 
 ## Step 4. 検証
 
