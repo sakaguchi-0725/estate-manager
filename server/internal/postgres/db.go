@@ -47,7 +47,7 @@ func (d *DB) Close() error {
 
 func (d *DB) Migrate(fs embed.FS) error {
 	source := &migrate.EmbedFileSystemMigrationSource{FileSystem: fs, Root: "."}
-	_, err := migrate.Exec(d.db.DB, "postgres", source, migrate.Up)
+	_, err := migrate.MigrationSet{TableName: "migrations"}.Exec(d.db.DB, "postgres", source, migrate.Up)
 	return err
 }
 
