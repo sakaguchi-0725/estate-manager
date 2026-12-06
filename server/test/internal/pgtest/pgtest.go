@@ -17,7 +17,7 @@ const (
 	dbName = "app_test"
 	dbUser = "test"
 	dbPass = "test"
-	image  = "postgres:17"
+	image  = "postgres:18"
 )
 
 func Setup() (*postgres.DB, func()) {
