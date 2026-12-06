@@ -1,6 +1,4 @@
 [tools]
-go = '1.27.4'
-golangci-lint = '2.15.0'
 node = '26.13.1'
 pnpm = '12.23.0'
 "github:plantuml/plantuml" = { version = "1.2026.10", asset_pattern = "native-plantuml-linux-amd64-*.zip" }

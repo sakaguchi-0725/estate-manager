@@ -1,0 +1,10 @@
+package: http
+generate:
+  echo5-server: true
+  strict-server: true
+  models: true
+  embedded-spec: true
+output: internal/http/api.gen.go
+output-options:
+  overlay:
+    path: oapi-codegen.overlay.yml

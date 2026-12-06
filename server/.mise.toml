@@ -1,0 +1,32 @@
+[tools]
+go = '1.27.4'
+golangci-lint = '2.15.0'
+"go:github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen" = '2.9.0'
+"go:github.com/rubenv/sql-migrate/sql-migrate" = '1.8.1'
+
+[tasks.generate]
+description = "API 仕様書から internal/http のコードを生成する"
+run = '''
+set -eu
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+redocly bundle ../docs/05_api/openapi.yml -o "$tmp/openapi.yml"
+oapi-codegen -config oapi-codegen.yml "$tmp/openapi.yml"
+'''
+
+[tasks."migrate:new"]
+description = "マイグレーションファイルを作成する（例: mise run migrate:new create-users）"
+usage = 'arg "<name>"'
+run = 'sql-migrate new ${usage_name}'
+
+[tasks.test]
+description = "テストを実行する（例: mise run test -- -run TestCreateUser）"
+run = "go test ./..."
+
+[tasks.lint]
+description = "lint を実行する"
+run = "golangci-lint run ./..."
+
+[tasks.format]
+description = "コードを整形する"
+run = "golangci-lint fmt ./..."

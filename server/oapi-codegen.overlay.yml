@@ -1,0 +1,7 @@
+overlay: 1.0.0
+info:
+  title: 4xx のレスポンス型を生成しない
+  version: 1.0.0
+actions:
+  - target: $.paths.*.*.responses['400','401','403','404','409','429']
+    remove: true
