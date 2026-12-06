@@ -144,9 +144,11 @@ WithTx(ctx context.Context, fn func(ctx context.Context) error) error
 
 sql-migrate を使う。
 
-- 集約単位で1ファイル。集約ルートと関連テーブルは同じファイルに書く
-- 参照される集約を先に作る
-- Down は Up の逆順で `DROP` する
+- 1テーブル1ファイル
+- ファイルは `mise run migrate:new` で作る。手で作らない
+- 参照されるテーブルを先に作る。適用順はファイル名先頭のタイムスタンプ順なので、続けて作るときは秒をずらす
+- 全テーブルに `created_at`・`updated_at` を持たせ、`<テーブル名>_set_updated_at` トリガーで `updated_at` を更新する
+- Down は `DROP TABLE IF EXISTS <テーブル名>`
 
 ## test
 
