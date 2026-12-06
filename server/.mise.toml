@@ -3,6 +3,7 @@ go = '1.27.4'
 golangci-lint = '2.15.0'
 "go:github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen" = '2.9.0'
 "go:github.com/rubenv/sql-migrate/sql-migrate" = '1.8.1'
+"go:golang.org/x/tools/gopls" = '0.24.0'
 
 [tasks.generate]
 description = "API 仕様書から internal/http のコードを生成する"
