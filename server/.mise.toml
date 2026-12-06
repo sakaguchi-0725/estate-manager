@@ -5,6 +5,9 @@ golangci-lint = '2.15.0'
 "go:github.com/rubenv/sql-migrate/sql-migrate" = '1.8.1'
 "go:golang.org/x/tools/gopls" = '0.24.0'
 
+[env]
+_.file = ".env"
+
 [tasks.generate]
 description = "API 仕様書から internal/http のコードを生成する"
 run = '''
