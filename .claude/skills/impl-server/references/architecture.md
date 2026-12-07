@@ -31,12 +31,13 @@ test/                  # インテグレーションテスト
 | `cmd/api` | すべて |
 | `internal/http` | ドメインパッケージ、`apperr` |
 | ドメインパッケージ | `model`、`apperr` |
-| `internal/postgres`・`internal/aws` | `model`、`apperr` |
+| `internal/postgres` | `model`、`apperr`、ドメインパッケージ（Store の引数の型だけ） |
+| `internal/aws` | `model`、`apperr` |
 | `internal/model` | `apperr` |
 
 - ドメインパッケージ同士は import しない
 - `http` は `model` を import しない。ユースケースの入出力の型だけを使う
-- `postgres`・`aws` はドメインパッケージを import しない。interface は暗黙的に満たす
+- `postgres`・`aws` は interface を暗黙的に満たす。`postgres` がドメインパッケージから使うのは Store の引数の型（検索条件）だけ
 - ドメインモデルを `model` に集めるのは、ドメインパッケージ間の循環参照を避けるため
 
 ## ドメインパッケージ
@@ -75,7 +76,7 @@ test/                  # インテグレーションテスト
 - 部分更新のメソッド（`UpdateUserEmail` など）や、集約の一部だけを返すメソッドは作らない
 - メソッド名に集約名を含める（`GetUser`・`ListProperties`・`CreateStore`・`UpdateStoreApplication`・`DeleteStaff`）
 - 同じ名前のメソッドは、全パッケージで同じシグネチャにする。`postgres.DB` 1つですべての Store を満たすため
-- 検索条件の構造体は `model` に置く。`postgres` がドメインパッケージを import しないため
+- 検索条件の構造体は `store.go` に置く（`property.Filter`）。複数のドメインで同じ検索条件を使うときだけ `model` に置く。ドメインパッケージ同士は import できないため
 - 複数の集約にまたがる更新、または DB と外部サービスをまとめて戻したい処理は `WithTx` で囲む
 
 ```go
@@ -134,6 +135,7 @@ WithTx(ctx context.Context, fn func(ctx context.Context) error) error
 - `db.go` に接続・`WithTx` を置く
 - 集約ごとに1ファイル（`user.go`・`store_application.go`）
 - すべてのメソッドを `*DB` に実装する
+- `model` の構造体に `db` タグを付け、そのままスキャンする。行用の構造体（`propertyRow` など）は作らない
 
 ## internal/aws
 
