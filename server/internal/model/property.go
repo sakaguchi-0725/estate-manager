@@ -36,30 +36,30 @@ func (l Layout) Valid() bool {
 }
 
 type Property struct {
-	ID              uuid.UUID
-	StoreID         uuid.UUID
-	Name            string
-	Address         string
-	Rent            int
-	ManagementFee   int
-	Deposit         int
-	KeyMoney        int
-	Layout          Layout
-	Published       bool
-	NearestStations []NearestStation
-	Images          []PropertyImage
-	CreatedAt       time.Time
+	ID              uuid.UUID        `db:"id"`
+	StoreID         uuid.UUID        `db:"store_id"`
+	Name            string           `db:"name"`
+	Address         string           `db:"address"`
+	Rent            int              `db:"rent"`
+	ManagementFee   int              `db:"management_fee"`
+	Deposit         int              `db:"deposit"`
+	KeyMoney        int              `db:"key_money"`
+	Layout          Layout           `db:"layout"`
+	Published       bool             `db:"published"`
+	NearestStations []NearestStation `db:"-"`
+	Images          []PropertyImage  `db:"-"`
+	CreatedAt       time.Time        `db:"created_at"`
 }
 
 type NearestStation struct {
-	StationID   int64
-	WalkMinutes int
+	StationID   int64 `db:"station_id"`
+	WalkMinutes int   `db:"walk_minutes"`
 }
 
 type PropertyImage struct {
-	ID           uuid.UUID
-	StorageKey   string
-	DisplayOrder int
+	ID           uuid.UUID `db:"id"`
+	StorageKey   string    `db:"storage_key"`
+	DisplayOrder int       `db:"display_order"`
 }
 
 func (p *Property) Validate() error {
