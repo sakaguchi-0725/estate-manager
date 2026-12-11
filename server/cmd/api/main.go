@@ -27,6 +27,8 @@ func main() {
 func run() error {
 	cfg := config.Load()
 
+	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: cfg.LogLevel()})))
+
 	db, err := postgres.NewDB(cfg.DatabaseURL)
 	if err != nil {
 		return err

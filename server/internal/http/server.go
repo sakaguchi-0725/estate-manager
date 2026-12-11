@@ -30,6 +30,7 @@ func NewHandler(s *Server) (*echo.Echo, error) {
 	}
 
 	e := echo.New()
+	e.Logger = slog.Default()
 	e.HTTPErrorHandler = handleError
 	e.Use(echomiddleware.OapiRequestValidatorWithOptions(spec, &echomiddleware.Options{
 		DoNotValidateServers: true,
