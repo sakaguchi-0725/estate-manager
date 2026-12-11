@@ -115,7 +115,8 @@ WithTx(ctx context.Context, fn func(ctx context.Context) error) error
 
 - そのドメインのユースケースを並べた interface（`<Domain>UseCase`）を定義する
 - `<Domain>Handler` がその interface を持ち、生成された operation のメソッドを実装する
-- `Server` に全ドメインの Handler を埋め込み、`StrictServerInterface` を満たす
+- `Handlers` に全ドメインの Handler を埋め込み、`StrictServerInterface` を満たす
+- `Server` は echo を包む。`NewServer` で echo・ミドルウェア・エラーハンドラーを用意し、`Routes` で `Handlers` を登録し、`Run` で起動する
 - ハンドラーの仕事は「生成された型 → `Input`」と「`Output` → 生成された型」の詰め替えだけ。業務ロジックを書かない
 
 ### リクエストの検証と認証

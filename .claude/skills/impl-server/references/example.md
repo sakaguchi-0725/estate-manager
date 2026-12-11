@@ -195,16 +195,29 @@ if req.Body.LastName == "" { ... }
 import "github.com/sakaguchi-0725/estate-manager/server/internal/model"
 ```
 
-### Server
+### Handlers
 
 ```go
-type Server struct {
+type Handlers struct {
 	*UserHandler
 	*PropertyHandler
 	*StoreApplicationHandler
 }
 
-var _ StrictServerInterface = (*Server)(nil)
+var _ StrictServerInterface = (*Handlers)(nil)
+```
+
+### Server
+
+```go
+srv, err := http.NewServer(cfg.Port)
+if err != nil {
+	return err
+}
+srv.Routes(&http.Handlers{
+	PropertyHandler: http.NewPropertyHandler(property.New(db, cfg.ImageBaseURL)),
+})
+return srv.Run(ctx)
 ```
 
 ## エラーの追跡情報
