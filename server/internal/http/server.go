@@ -1,6 +1,7 @@
 package http
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -12,21 +13,22 @@ import (
 	"github.com/sakaguchi-0725/estate-manager/server/internal/apperr"
 )
 
-type Server struct {
+type Handlers struct {
 	Unimplemented
 	*PropertyHandler
 }
 
-var _ StrictServerInterface = (*Server)(nil)
+var _ StrictServerInterface = (*Handlers)(nil)
 
-func NewServer(p *PropertyHandler) *Server {
-	return &Server{PropertyHandler: p}
+type Server struct {
+	*echo.Echo
+	addr string
 }
 
-func NewHandler(s *Server) (*echo.Echo, error) {
+func NewServer(port string) (*Server, error) {
 	spec, err := GetSpec()
 	if err != nil {
-		return nil, fmt.Errorf("http.NewHandler: %w", err)
+		return nil, fmt.Errorf("http.NewServer: %w", err)
 	}
 
 	e := echo.New()
@@ -36,8 +38,19 @@ func NewHandler(s *Server) (*echo.Echo, error) {
 		DoNotValidateServers: true,
 		ErrorHandler:         handleValidationError,
 	}))
-	RegisterHandlers(e, NewStrictHandler(s, nil))
-	return e, nil
+	return &Server{Echo: e, addr: ":" + port}, nil
+}
+
+func (s *Server) Routes(h *Handlers) {
+	RegisterHandlers(s.Echo, NewStrictHandler(h, nil))
+}
+
+func (s *Server) Run(ctx context.Context) error {
+	sc := echo.StartConfig{Address: s.addr, HideBanner: true}
+	if err := sc.Start(ctx, s.Echo); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		return fmt.Errorf("http.Run: %w", err)
+	}
+	return nil
 }
 
 type errorResponse struct {

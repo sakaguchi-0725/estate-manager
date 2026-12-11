@@ -2,17 +2,13 @@ package main
 
 import (
 	"context"
-	"errors"
 	"log/slog"
-	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
 
-	"github.com/labstack/echo/v5"
-
 	"github.com/sakaguchi-0725/estate-manager/server/internal/config"
-	apihttp "github.com/sakaguchi-0725/estate-manager/server/internal/http"
+	"github.com/sakaguchi-0725/estate-manager/server/internal/http"
 	"github.com/sakaguchi-0725/estate-manager/server/internal/postgres"
 	"github.com/sakaguchi-0725/estate-manager/server/internal/property"
 )
@@ -35,20 +31,16 @@ func run() error {
 	}
 	defer func() { _ = db.Close() }()
 
-	server := apihttp.NewServer(
-		apihttp.NewPropertyHandler(property.New(db, cfg.ImageBaseURL)),
-	)
-	e, err := apihttp.NewHandler(server)
+	srv, err := http.NewServer(cfg.Port)
 	if err != nil {
 		return err
 	}
+	srv.Routes(&http.Handlers{
+		PropertyHandler: http.NewPropertyHandler(property.New(db, cfg.ImageBaseURL)),
+	})
 
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
 
-	sc := echo.StartConfig{Address: ":" + cfg.Port}
-	if err := sc.Start(ctx, e); err != nil && !errors.Is(err, http.ErrServerClosed) {
-		return err
-	}
-	return nil
+	return srv.Run(ctx)
 }

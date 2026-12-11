@@ -27,13 +27,15 @@ func TestMain(m *testing.M) {
 	var teardown func()
 	db, teardown = pgtest.Setup()
 
-	server := apihttp.NewServer(apihttp.NewPropertyHandler(property.New(db, imageBaseURL)))
-	e, err := apihttp.NewHandler(server)
+	srv, err := apihttp.NewServer("")
 	if err != nil {
 		teardown()
 		panic(err)
 	}
-	client = apitest.New(e, apitest.MustLoadSpec())
+	srv.Routes(&apihttp.Handlers{
+		PropertyHandler: apihttp.NewPropertyHandler(property.New(db, imageBaseURL)),
+	})
+	client = apitest.New(srv, apitest.MustLoadSpec())
 
 	code := m.Run()
 
