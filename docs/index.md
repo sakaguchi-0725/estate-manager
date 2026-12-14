@@ -27,3 +27,7 @@
 ## API
 
 - [API 仕様書](05_api/index.html)
+
+## 設計判断
+
+- [0002 物件画像は CloudFront の署名付き URL へ PUT してアップロードする](06_adr/0002-image-upload-cloudfront-signed-url.md)

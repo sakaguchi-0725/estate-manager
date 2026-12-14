@@ -72,7 +72,7 @@ func (s *Store) validateStaffs() error {
 			managers++
 		}
 		if _, ok := emails[st.Email]; ok {
-			return apperr.Conflict("このメールアドレスは既に使われています")
+			return apperr.AlreadyExists("このメールアドレスは既に使われています")
 		}
 		emails[st.Email] = struct{}{}
 	}

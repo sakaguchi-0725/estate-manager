@@ -21,13 +21,14 @@ const (
 type ErrCode string
 
 const (
-	ErrCodeInternal          ErrCode = "INTERNAL"
-	ErrCodeInvalidArgument   ErrCode = "INVALID_ARGUMENT"
-	ErrCodeUnauthenticated   ErrCode = "UNAUTHENTICATED"
-	ErrCodePermissionDenied  ErrCode = "PERMISSION_DENIED"
-	ErrCodeNotFound          ErrCode = "NOT_FOUND"
-	ErrCodeConflict          ErrCode = "CONFLICT"
-	ErrCodeResourceExhausted ErrCode = "RESOURCE_EXHAUSTED"
+	ErrCodeInternal           ErrCode = "INTERNAL"
+	ErrCodeInvalidArgument    ErrCode = "INVALID_ARGUMENT"
+	ErrCodeUnauthenticated    ErrCode = "UNAUTHENTICATED"
+	ErrCodePermissionDenied   ErrCode = "PERMISSION_DENIED"
+	ErrCodeNotFound           ErrCode = "NOT_FOUND"
+	ErrCodeAlreadyExists      ErrCode = "ALREADY_EXISTS"
+	ErrCodeFailedPrecondition ErrCode = "FAILED_PRECONDITION"
+	ErrCodeResourceExhausted  ErrCode = "RESOURCE_EXHAUSTED"
 )
 
 type Error struct {
@@ -73,7 +74,7 @@ func (e *Error) ErrCode() ErrCode {
 	case KindNotFound:
 		return ErrCodeNotFound
 	case KindConflict:
-		return ErrCodeConflict
+		return ErrCodeFailedPrecondition
 	case KindTooManyRequests:
 		return ErrCodeResourceExhausted
 	default:
@@ -147,6 +148,10 @@ func NotFound(format string, args ...any) *Error {
 
 func Conflict(format string, args ...any) *Error {
 	return &Error{kind: KindConflict, message: message(format, args...)}
+}
+
+func AlreadyExists(format string, args ...any) *Error {
+	return &Error{kind: KindConflict, code: ErrCodeAlreadyExists, message: message(format, args...)}
 }
 
 func TooManyRequests(format string, args ...any) *Error {

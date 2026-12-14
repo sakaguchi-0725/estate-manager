@@ -149,16 +149,9 @@ paths:
       summary: 物件画像のアップロード先を発行する
       description: |
         画像ストレージへ直接アップロードするための署名付き URL を発行する。
-        url に fields と画像ファイルを multipart/form-data で POST し、返った id を物件の imageIds に指定する。
-        10MB を超える画像は画像ストレージが拒否する。
+        url に画像ファイルを本文として PUT し、返った id を物件の imageIds に指定する。
       security:
         - agencyCookie: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreateImageUploadRequest'
       responses:
         '201':
           description: Created
@@ -166,8 +159,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ImageUpload'
-        '400':
-          $ref: ../../components/error.yml#/components/responses/InvalidArgument
         '401':
           $ref: ../../components/error.yml#/components/responses/Unauthenticated
 components:
@@ -336,21 +327,15 @@ components:
       description: |
         表示順に並べた画像の ID。既存画像の ID か、AgencyCreateImageUpload で得た ID を指定する。
         送った内容で置き換え、含めなかった既存画像は削除する。
+        アップロードされていない画像、10MB を超える画像、JPEG・PNG 以外の画像は 400 になる。
       maxItems: 10
       uniqueItems: true
       items:
         type: string
         format: uuid
-    CreateImageUploadRequest:
-      type: object
-      required: [contentType]
-      properties:
-        contentType:
-          type: string
-          enum: [image/jpeg, image/png]
     ImageUpload:
       type: object
-      required: [id, url, fields, expiresAt]
+      required: [id, url, expiresAt]
       properties:
         id:
           type: string
@@ -359,11 +344,6 @@ components:
           type: string
           format: uri
           description: アップロード先
-        fields:
-          type: object
-          description: アップロード時にフォームへ含める項目
-          additionalProperties:
-            type: string
         expiresAt:
           type: string
           format: date-time
