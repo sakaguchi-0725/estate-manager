@@ -14,5 +14,13 @@ CREATE TRIGGER property_images_set_updated_at
     FOR EACH ROW
     EXECUTE FUNCTION set_updated_at();
 
+COMMENT ON TABLE property_images IS '物件画像';
+COMMENT ON COLUMN property_images.id IS 'ID';
+COMMENT ON COLUMN property_images.property_id IS '物件ID';
+COMMENT ON COLUMN property_images.storage_key IS 'ストレージキー。S3 のキー。properties/{物件ID}/{ランダム}.jpg。画像を消したら行と S3 のオブジェクトを両方消す';
+COMMENT ON COLUMN property_images.display_order IS '表示順。1が検索結果の画像になる';
+COMMENT ON COLUMN property_images.created_at IS '作成日時';
+COMMENT ON COLUMN property_images.updated_at IS '更新日時';
+
 -- +migrate Down
 DROP TABLE IF EXISTS property_images;

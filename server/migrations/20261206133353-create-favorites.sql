@@ -14,5 +14,12 @@ CREATE TRIGGER favorites_set_updated_at
     FOR EACH ROW
     EXECUTE FUNCTION set_updated_at();
 
+COMMENT ON TABLE favorites IS 'お気に入り。解除したら行を物理削除する';
+COMMENT ON COLUMN favorites.user_id IS 'ユーザーID';
+COMMENT ON COLUMN favorites.property_id IS '物件ID';
+COMMENT ON COLUMN favorites.created_at IS '登録日時';
+COMMENT ON COLUMN favorites.updated_at IS '更新日時';
+COMMENT ON INDEX favorites_user_id_created_at_idx IS '登録が新しい順の一覧（SC-04）';
+
 -- +migrate Down
 DROP TABLE IF EXISTS favorites;

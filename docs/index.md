@@ -21,8 +21,7 @@
 
 ## DB
 
-- [DB 設計](04_db/index.md)
-- [テーブル定義](04_db/tables.md)
+- [DB 設計](04_db/README.md)
 
 ## API
 

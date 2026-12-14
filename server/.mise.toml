@@ -4,6 +4,7 @@ golangci-lint = '2.15.0'
 "go:github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen" = '2.9.0'
 "go:github.com/rubenv/sql-migrate/sql-migrate" = '1.8.1'
 "go:golang.org/x/tools/gopls" = '0.24.0'
+"aqua:k1LoW/tbls" = '1.97.0'
 
 [env]
 _.file = ".env"
@@ -22,6 +23,22 @@ oapi-codegen -config oapi-codegen.yml "$tmp/openapi.yml"
 description = "マイグレーションファイルを作成する（例: mise run migrate:new create-users）"
 usage = 'arg "<name>"'
 run = 'sql-migrate new ${usage_name}'
+
+[tasks."db:doc"]
+description = "DB にマイグレーションを適用し、docs/04_db を生成する"
+run = '''
+set -eu
+sql-migrate up
+tbls doc --rm-dist
+'''
+
+[tasks."db:lint"]
+description = "DB スキーマを検査し、docs/04_db が最新か確認する"
+run = '''
+set -eu
+tbls lint
+tbls diff
+'''
 
 [tasks.test]
 description = "テストを実行する（例: mise run test -- -run TestCreateUser）"

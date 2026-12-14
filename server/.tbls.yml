@@ -1,0 +1,34 @@
+name: estate-manager
+dsn: ${DATABASE_URL}
+docPath: ../docs/04_db
+disableOutputSchema: true
+
+exclude:
+  - migrations
+
+er:
+  format: mermaid
+  comment: true
+
+format:
+  adjust: true
+
+lint:
+  requireTableComment:
+    enabled: true
+  requireColumnComment:
+    enabled: true
+  requireColumns:
+    enabled: true
+    columns:
+      - name: created_at
+      - name: updated_at
+  requireForeignKeyIndex:
+    enabled: true
+    exclude:
+      - public.applications.reviewer_id
+      - public.inquiries.user_id
+  unrelatedTable:
+    enabled: true
+  duplicateRelations:
+    enabled: true

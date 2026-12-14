@@ -15,5 +15,15 @@ CREATE TRIGGER users_set_updated_at
     FOR EACH ROW
     EXECUTE FUNCTION set_updated_at();
 
+COMMENT ON TABLE users IS 'ユーザー';
+COMMENT ON COLUMN users.id IS 'ID';
+COMMENT ON COLUMN users.cognito_sub IS 'Cognito ユーザーID';
+COMMENT ON COLUMN users.last_name IS '姓';
+COMMENT ON COLUMN users.first_name IS '名';
+COMMENT ON COLUMN users.email IS 'メールアドレス';
+COMMENT ON COLUMN users.phone IS '電話番号。氏名・電話番号の正は DB で、Cognito にはメールアドレスだけを持たせる';
+COMMENT ON COLUMN users.created_at IS '作成日時';
+COMMENT ON COLUMN users.updated_at IS '更新日時';
+
 -- +migrate Down
 DROP TABLE IF EXISTS users;
