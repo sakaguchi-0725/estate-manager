@@ -1,0 +1,55 @@
+name: DB docs
+
+on:
+  pull_request:
+    paths:
+      - server/migrations/**
+      - server/.tbls.yml
+      - docs/04_db/**
+      - .github/workflows/db-docs.yml
+  push:
+    branches: [main]
+    paths:
+      - server/migrations/**
+      - server/.tbls.yml
+      - docs/04_db/**
+      - .github/workflows/db-docs.yml
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    services:
+      db:
+        image: postgres:18
+        env:
+          POSTGRES_USER: estate_manager
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: estate_manager
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      POSTGRES_USER: estate_manager
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: estate_manager
+      POSTGRES_PORT: 5432
+      DATABASE_URL: postgres://estate_manager:postgres@localhost:5432/estate_manager?sslmode=disable
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+        with:
+          working_directory: server
+          install_args: go go:github.com/rubenv/sql-migrate/sql-migrate aqua:k1LoW/tbls
+      - run: sql-migrate up
+      - run: tbls lint
+      - run: tbls diff
