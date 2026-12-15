@@ -1,4 +1,4 @@
-# 0002 物件画像は CloudFront の署名付き URL へ PUT してアップロードする
+# 0001 物件画像は CloudFront の署名付き URL へ PUT してアップロードする
 
 ## 決定
 
