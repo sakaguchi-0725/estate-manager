@@ -3,7 +3,7 @@
 ## 実装計画
 
 ```
-## 実装計画: <UC-XX ユースケース名>
+## 実装計画: <ユースケース名>
 
 ### エンドポイント
 - PATCH /me（UpdateUser）
@@ -20,9 +20,9 @@ cmd/api/main.go                変更: DI
 migrations/<timestamp>-<name>.sql  新規（必要な場合のみ）
 test/user/update_user_test.go  新規
 
-### テスト観点
-- 正常系: <観点>
-- 異常系: <観点>
+### シナリオ（docs/features/<usecase>.feature）
+- 正常系: <シナリオ名>
+- 異常系: <シナリオ名>
 
 ### 確認事項
 - <ドキュメントから決められない点。なければ書かない>
@@ -31,11 +31,11 @@ test/user/update_user_test.go  新規
 ## 完了報告
 
 ```
-## 実装完了: <UC-XX ユースケース名>
+## 実装完了: <ユースケース名>
 
 ### テスト
-- 正常系: <観点> — pass
-- 異常系: <観点> — pass
+- 正常系: <シナリオ名> — pass
+- 異常系: <シナリオ名> — pass
 
 ### lint
 - エラーなし

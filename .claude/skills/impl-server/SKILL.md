@@ -20,12 +20,13 @@ description: バックエンド（Go / Echo v5 / oapi-codegen）の実装・修�
 
 対象に関係する以下を読む。
 
-- `docs/01_usecases/`（フローと受け入れ基準）
-- `docs/02_domain/`（集約と不変条件）
+- `docs/features/<usecase>.feature`（シナリオ。テストの観点になる）
 - `docs/db/`（テーブル定義）
 - `docs/api/`（リクエスト・レスポンス・エラー）
 
 ドキュメントがない、または食い違っている場合は実装せず、その旨を報告して止める。
+
+`docs/features/` は編集しない。シナリオの追加・変更・削除が必要だと判断したら、実装せずに報告して止める。
 
 ## Step 2. コードの調査
 
@@ -69,7 +70,7 @@ mise run migrate:new -- <name>
 5. `internal/aws/<service>.go`（Provider の実装。外部サービスを使う場合のみ）
 6. `internal/http/<domain>.go`（ユースケースの interface・ハンドラー）
 7. `cmd/api/main.go`（DI）
-8. `test/<domain>/<usecase>_test.go`（インテグレーションテスト）
+8. `test/<domain>/<usecase>_test.go`（feature のステップ実装）。`test/<domain>/main_test.go` の `featuretest.Run` に `<usecase>.feature` を追加する
 9. `internal/model/<file>_test.go`（ロジックを追加した場合のみ）
 
 ## Step 7. テスト
@@ -79,6 +80,7 @@ mise run test
 ```
 
 全て pass するまで修正と再実行を繰り返す。
+未実装のステップがあると失敗し、出力に正規表現の雛形が表示される。関数名は日本語を扱えず崩れるので、正規表現だけを使う。
 
 ## Step 8. format・lint
 

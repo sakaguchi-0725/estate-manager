@@ -159,11 +159,12 @@ sql-migrate を使う。
 test/
   internal/          # 複数ドメインで使うヘルパー・mock
   <domain>/
-    main_test.go     # TestMain・そのドメインだけのヘルパー
-    <usecase>_test.go
+    main_test.go     # TestMain・TestFeatures・そのドメインだけのヘルパー
+    <usecase>_test.go  # <usecase>.feature のステップ実装
     mock/            # そのドメインだけで使う Provider の mock
 ```
 
+- インテグレーションテストは `docs/features/` の feature を godog で実行する。`test/internal/featuretest` の `Run` に、実装済みのユースケースの feature を渡す
 - インテグレーションテストは HTTP リクエストから DB までを通す
 - DB は testcontainers の PostgreSQL を使う。Provider は mock に差し替える
 - レスポンスが仕様に合うかの検証は `docs/api/openapi.yml` を読んで行う。生成コードに埋め込んだ仕様は 4xx を除いているので使わない
