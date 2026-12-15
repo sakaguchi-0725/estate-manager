@@ -15,7 +15,7 @@ run = '''
 set -eu
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
-redocly bundle ../docs/05_api/openapi.yml -o "$tmp/openapi.yml"
+redocly bundle ../docs/api/openapi.yml -o "$tmp/openapi.yml"
 oapi-codegen -config oapi-codegen.yml "$tmp/openapi.yml"
 '''
 
@@ -25,7 +25,7 @@ usage = 'arg "<name>"'
 run = 'sql-migrate new ${usage_name}'
 
 [tasks."db:doc"]
-description = "DB にマイグレーションを適用し、docs/04_db を生成する"
+description = "DB にマイグレーションを適用し、docs/db を生成する"
 run = '''
 set -eu
 sql-migrate up
@@ -33,7 +33,7 @@ tbls doc --rm-dist
 '''
 
 [tasks."db:lint"]
-description = "DB スキーマを検査し、docs/04_db が最新か確認する"
+description = "DB スキーマを検査し、docs/db が最新か確認する"
 run = '''
 set -eu
 tbls lint

@@ -3,7 +3,7 @@
 ## ディレクトリ構成
 
 ```
-docs/05_api/
+docs/api/
 ├── openapi.yml     # ルート。info・securitySchemes・tags と paths の $ref だけを書く
 ├── paths/          # ゲスト・ユーザー用。ドメイン単位で1ファイル（例: property.yml）
 │   ├── agency/     # 不動産管理店用（例: agency/property.yml）

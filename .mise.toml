@@ -14,5 +14,5 @@ description = "API 仕様書を検証する"
 run = "redocly lint"
 
 [tasks.api-build]
-description = "API 仕様書の HTML を docs/05_api/openapi.html に生成する"
-run = "redocly build-docs main -o docs/05_api/openapi.html"
+description = "API 仕様書の HTML を docs/api/openapi.html に生成する"
+run = "redocly build-docs main -o docs/api/openapi.html"

@@ -22,8 +22,8 @@ description: バックエンド（Go / Echo v5 / oapi-codegen）の実装・修�
 
 - `docs/01_usecases/`（フローと受け入れ基準）
 - `docs/02_domain/`（集約と不変条件）
-- `docs/04_db/`（テーブル定義）
-- `docs/05_api/`（リクエスト・レスポンス・エラー）
+- `docs/db/`（テーブル定義）
+- `docs/api/`（リクエスト・レスポンス・エラー）
 
 ドキュメントがない、または食い違っている場合は実装せず、その旨を報告して止める。
 
@@ -44,7 +44,7 @@ description: バックエンド（Go / Echo v5 / oapi-codegen）の実装・修�
 
 ## Step 4. コード生成
 
-`docs/05_api/` を変更した場合、または生成コードがない場合に実行する。
+`docs/api/` を変更した場合、または生成コードがない場合に実行する。
 
 ```bash
 mise run generate

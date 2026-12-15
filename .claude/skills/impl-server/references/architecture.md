@@ -103,7 +103,7 @@ WithTx(ctx context.Context, fn func(ctx context.Context) error) error
 
 ### 生成コード
 
-`docs/05_api/` の OpenAPI から oapi-codegen で生成する（Echo v5・strict server）。
+`docs/api/` の OpenAPI から oapi-codegen で生成する（Echo v5・strict server）。
 
 - 生成ファイル（`*.gen.go`）は編集しない。仕様を直して再生成する
 - 4xx のレスポンス型は生成しない。oapi-codegen の設定で overlay を当て、生成時だけ仕様から 4xx を除く
@@ -166,6 +166,6 @@ test/
 
 - インテグレーションテストは HTTP リクエストから DB までを通す
 - DB は testcontainers の PostgreSQL を使う。Provider は mock に差し替える
-- レスポンスが仕様に合うかの検証は `docs/05_api/openapi.yml` を読んで行う。生成コードに埋め込んだ仕様は 4xx を除いているので使わない
+- レスポンスが仕様に合うかの検証は `docs/api/openapi.yml` を読んで行う。生成コードに埋め込んだ仕様は 4xx を除いているので使わない
 - 2つ目のドメインで同じヘルパー・mock が必要になったら `test/internal/` に移す
 - `model` の単体テストは `internal/model/` に置く。それ以外の単体テストは依頼されない限り書かない

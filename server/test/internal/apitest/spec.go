@@ -66,7 +66,7 @@ func loadSpec(path string) (*Spec, error) {
 func defaultSpecPath() string {
 	_, file, _, _ := runtime.Caller(0)
 	repoRoot := filepath.Join(filepath.Dir(file), "..", "..", "..", "..")
-	return filepath.Clean(filepath.Join(repoRoot, "docs", "05_api", "openapi.yml"))
+	return filepath.Clean(filepath.Join(repoRoot, "docs", "api", "openapi.yml"))
 }
 
 func (s *Spec) validateResponse(r *Response) error {

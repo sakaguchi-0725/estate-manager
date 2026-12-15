@@ -5,14 +5,14 @@ on:
     paths:
       - server/migrations/**
       - server/.tbls.yml
-      - docs/04_db/**
+      - docs/db/**
       - .github/workflows/db-docs.yml
   push:
     branches: [main]
     paths:
       - server/migrations/**
       - server/.tbls.yml
-      - docs/04_db/**
+      - docs/db/**
       - .github/workflows/db-docs.yml
 
 permissions:

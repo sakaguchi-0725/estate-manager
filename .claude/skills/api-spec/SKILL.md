@@ -1,11 +1,11 @@
 ---
 name: api-spec
-description: ユースケース・画面・ドメインモデルをもとに、docs/05_api/ に OpenAPI 形式の API 仕様書を作成するスキル。API 仕様書の作成・追加・修正を依頼されたら起動する。
+description: ユースケース・画面・ドメインモデルをもとに、docs/api/ に OpenAPI 形式の API 仕様書を作成するスキル。API 仕様書の作成・追加・修正を依頼されたら起動する。
 ---
 
 # api-spec
 
-指定されたドメインの API 仕様書を `docs/05_api/` に OpenAPI 形式で作成する。
+指定されたドメインの API 仕様書を `docs/api/` に OpenAPI 形式で作成する。
 
 ## Step 0. ガイドラインの確認
 
@@ -21,8 +21,8 @@ description: ユースケース・画面・ドメインモデルをもとに、d
 - `docs/01_usecases/`（ユースケース。操作の単位になる）
 - `docs/03_screens/`（画面。一覧の単位・ページング・並び順・表示項目の根拠になる）
 - `docs/02_domain/`（ドメインモデル。リソースと親子関係の根拠になる）
-- `docs/04_db/`（DB 設計。フィールドと型の根拠になる）
-- `docs/05_api/` の既存ファイル（命名・共通化済みの型を合わせる）
+- `docs/db/`（DB 設計。フィールドと型の根拠になる）
+- `docs/api/` の既存ファイル（命名・共通化済みの型を合わせる）
 
 ## Step 2. 不足情報の洗い出し
 
@@ -33,7 +33,7 @@ Step 1 の情報を踏まえて不明瞭な仕様を洗い出す。
 
 ## Step 3. ファイル生成
 
-1. アクターに応じて `docs/05_api/paths/{ドメイン}.yml`・`paths/agency/{ドメイン}.yml`・`paths/admin/{ドメイン}.yml` を作成・更新する
+1. アクターに応じて `docs/api/paths/{ドメイン}.yml`・`paths/agency/{ドメイン}.yml`・`paths/admin/{ドメイン}.yml` を作成・更新する
 2. `openapi.yml` の `paths` に `$ref` を、`tags` と `x-tagGroups` にタグを追加する
 3. 新しく使うエラーコードを `components/error.yml` の `ErrorCode` に追加する
 4. 他のファイルの型が必要になったら `components/` に移し、両方から `$ref` する
@@ -50,7 +50,7 @@ mise run api-lint
 
 ```bash
 mise run api-build
-open docs/05_api/openapi.html
+open docs/api/openapi.html
 ```
 
 ## Step 6. 報告
@@ -59,7 +59,7 @@ open docs/05_api/openapi.html
 
 ```
 以下のファイルを作成・更新しました。
-- docs/05_api/paths/property.yml
-- docs/05_api/openapi.yml
+- docs/api/paths/property.yml
+- docs/api/openapi.yml
 ...
 ```

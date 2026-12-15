@@ -19,7 +19,7 @@
 
 クライアント起因のエラー（4xx）は `internal/apperr` のコンストラクタで作る。
 
-- レスポンスの `code` は `docs/05_api/components/error.yml` の `ErrorCode` と一致させる。既定のコードと違う場合は `WithCode()` で指定する
+- レスポンスの `code` は `docs/api/components/error.yml` の `ErrorCode` と一致させる。既定のコードと違う場合は `WithCode()` で指定する
 - メッセージは利用者に表示する文言。平易な日本語で書く
 
 ### 追跡情報

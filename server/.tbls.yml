@@ -1,6 +1,6 @@
 name: estate-manager
 dsn: ${DATABASE_URL}
-docPath: ../docs/04_db
+docPath: ../docs/db
 disableOutputSchema: true
 
 exclude:

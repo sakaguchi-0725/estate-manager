@@ -18,4 +18,4 @@
 *.sw?
 
 # Build output
-/docs/05_api/openapi.html
+/docs/api/openapi.html
