@@ -1,0 +1,35 @@
+name: Server test
+
+on:
+  pull_request:
+    paths:
+      - server/**
+      - docs/features/**
+      - docs/api/**
+      - .github/workflows/server-test.yml
+  push:
+    branches: [main]
+    paths:
+      - server/**
+      - docs/features/**
+      - docs/api/**
+      - .github/workflows/server-test.yml
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    env:
+      MISE_TASK_RUN_AUTO_INSTALL: "false"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+        with:
+          working_directory: server
+          install_args: go
+      - run: mise run test
