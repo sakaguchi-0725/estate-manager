@@ -40,6 +40,25 @@ tbls lint
 tbls diff
 '''
 
+[tasks."db:check"]
+description = "使い捨ての DB にマイグレーションを適用し、DB スキーマの検査と docs/db の差分確認を行う"
+run = '''
+set -eu
+name="tbls-check-$$"
+docker run -d --rm --name "$name" -e POSTGRES_USER=tbls -e POSTGRES_PASSWORD=tbls -e POSTGRES_DB=tbls -p 127.0.0.1::5432 postgres:18 >/dev/null
+trap 'docker stop "$name" >/dev/null' EXIT
+for _ in $(seq 1 60); do
+  [ "$(docker logs "$name" 2>&1 | grep -c 'database system is ready to accept connections')" -ge 2 ] && break
+  sleep 0.5
+done
+export POSTGRES_USER=tbls POSTGRES_PASSWORD=tbls POSTGRES_DB=tbls
+export POSTGRES_PORT="$(docker port "$name" 5432/tcp | head -1 | cut -d: -f2)"
+export DATABASE_URL="postgres://tbls:tbls@localhost:${POSTGRES_PORT}/tbls?sslmode=disable"
+sql-migrate up >/dev/null
+tbls lint
+tbls diff
+'''
+
 [tasks.test]
 description = "テストを実行する（例: mise run test -- -run TestCreateUser）"
 run = "go test ./..."
