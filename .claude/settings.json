@@ -2,7 +2,11 @@
   "permissions": {
     "deny": [
       "Edit(/docs/features/**)",
-      "Write(/docs/features/**)"
+      "Write(/docs/features/**)",
+      "Edit(/server/.golangci.yml)",
+      "Write(/server/.golangci.yml)",
+      "Edit(/client/eslint.config.ts)",
+      "Write(/client/eslint.config.ts)"
     ]
   }
 }
