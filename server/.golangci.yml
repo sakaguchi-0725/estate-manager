@@ -17,8 +17,70 @@ linters:
     - misspell
     - testifylint
     - nolintlint
+    - depguard
 
   settings:
+    depguard:
+      rules:
+        domain:
+          list-mode: lax
+          files:
+            - "**/server/internal/**/*.go"
+            - "!**/server/internal/model/**"
+            - "!**/server/internal/apperr/**"
+            - "!**/server/internal/config/**"
+            - "!**/server/internal/http/**"
+            - "!**/server/internal/postgres/**"
+            - "!**/server/internal/aws/**"
+          allow:
+            - github.com/sakaguchi-0725/estate-manager/server/internal/model
+            - github.com/sakaguchi-0725/estate-manager/server/internal/apperr
+          deny:
+            - pkg: github.com/sakaguchi-0725/estate-manager/server/internal
+              desc: ドメインパッケージは model・apperr だけを import する
+        http:
+          files:
+            - "**/server/internal/http/*.go"
+          deny:
+            - pkg: github.com/sakaguchi-0725/estate-manager/server/internal/model
+              desc: http は model を import しない
+            - pkg: github.com/sakaguchi-0725/estate-manager/server/internal/postgres
+              desc: http は postgres を import しない
+            - pkg: github.com/sakaguchi-0725/estate-manager/server/internal/aws
+              desc: http は aws を import しない
+            - pkg: github.com/sakaguchi-0725/estate-manager/server/internal/config
+              desc: http は config を import しない
+        postgres:
+          files:
+            - "**/server/internal/postgres/*.go"
+          deny:
+            - pkg: github.com/sakaguchi-0725/estate-manager/server/internal/http
+              desc: postgres は http を import しない
+            - pkg: github.com/sakaguchi-0725/estate-manager/server/internal/aws
+              desc: postgres は aws を import しない
+            - pkg: github.com/sakaguchi-0725/estate-manager/server/internal/config
+              desc: postgres は config を import しない
+        aws:
+          list-mode: lax
+          files:
+            - "**/server/internal/aws/*.go"
+          allow:
+            - github.com/sakaguchi-0725/estate-manager/server/internal/model
+            - github.com/sakaguchi-0725/estate-manager/server/internal/apperr
+          deny:
+            - pkg: github.com/sakaguchi-0725/estate-manager/server/internal
+              desc: aws は model・apperr だけを import する
+        model:
+          list-mode: lax
+          files:
+            - "**/server/internal/model/*.go"
+          allow:
+            - github.com/sakaguchi-0725/estate-manager/server/internal/model
+            - github.com/sakaguchi-0725/estate-manager/server/internal/apperr
+          deny:
+            - pkg: github.com/sakaguchi-0725/estate-manager/server/internal
+              desc: model は apperr だけを import する
+
     errcheck:
       check-blank: true
       check-type-assertions: true
