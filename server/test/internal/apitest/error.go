@@ -8,14 +8,14 @@ type ErrorBody struct {
 }
 
 func (r *Response) DecodeError() ErrorBody {
-	r.t.Helper()
+	helper(r.t)
 	var body ErrorBody
 	r.DecodeJSON(&body)
 	return body
 }
 
 func (r *Response) AssertErrorCode(want apperr.ErrCode) *Response {
-	r.t.Helper()
+	helper(r.t)
 	if got := r.DecodeError().Code; got != want {
 		r.t.Fatalf("apitest: %s %s: error code = %q, want %q\nbody: %s",
 			r.method, r.path, got, want, r.body)

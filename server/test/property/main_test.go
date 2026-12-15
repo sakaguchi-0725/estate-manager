@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/cucumber/godog"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 
@@ -13,6 +14,7 @@ import (
 	"github.com/sakaguchi-0725/estate-manager/server/internal/postgres"
 	"github.com/sakaguchi-0725/estate-manager/server/internal/property"
 	"github.com/sakaguchi-0725/estate-manager/server/test/internal/apitest"
+	"github.com/sakaguchi-0725/estate-manager/server/test/internal/featuretest"
 	"github.com/sakaguchi-0725/estate-manager/server/test/internal/pgtest"
 )
 
@@ -44,8 +46,18 @@ func TestMain(m *testing.M) {
 	os.Exit(code)
 }
 
-func insertStore(t *testing.T) uuid.UUID {
-	t.Helper()
+func TestFeatures(t *testing.T) {
+	featuretest.Run(t, initializeScenario, "search-properties.feature")
+}
+
+func initializeScenario(sc *godog.ScenarioContext) {
+	sc.Before(func(ctx context.Context, _ *godog.Scenario) (context.Context, error) {
+		return ctx, pgtest.Truncate(ctx, db)
+	})
+	initializeSearchProperties(sc)
+}
+
+func insertStore(t require.TestingT) uuid.UUID {
 	var id uuid.UUID
 	err := db.GetContext(context.Background(), &id, `
 		INSERT INTO stores (name, address, license_authority, license_renewal_count, license_number)
@@ -55,8 +67,7 @@ func insertStore(t *testing.T) uuid.UUID {
 	return id
 }
 
-func insertStation(t *testing.T, name string) int64 {
-	t.Helper()
+func insertStation(t require.TestingT, name string) int64 {
 	var id int64
 	err := db.GetContext(context.Background(), &id, `INSERT INTO stations (name) VALUES ($1) RETURNING id`, name)
 	require.NoError(t, err)
@@ -79,8 +90,7 @@ type propertyFixture struct {
 	createdAt time.Time
 }
 
-func insertProperty(t *testing.T, f *propertyFixture) uuid.UUID {
-	t.Helper()
+func insertProperty(t require.TestingT, f *propertyFixture) uuid.UUID {
 	ctx := context.Background()
 
 	var id uuid.UUID

@@ -9,8 +9,18 @@ import (
 	"net/http"
 	"net/http/cookiejar"
 	"net/http/httptest"
-	"testing"
 )
+
+type T interface {
+	Fatal(args ...any)
+	Fatalf(format string, args ...any)
+}
+
+func helper(t T) {
+	if h, ok := t.(interface{ Helper() }); ok {
+		h.Helper()
+	}
+}
 
 type Client struct {
 	server  *httptest.Server
@@ -41,8 +51,8 @@ func (c *Client) SetHeader(key, value string) {
 	c.headers[key] = value
 }
 
-func (c *Client) Request(t *testing.T, method, path string, body any) *Response {
-	t.Helper()
+func (c *Client) Request(t T, method, path string, body any) *Response {
+	helper(t)
 
 	var (
 		reader      io.Reader
@@ -90,28 +100,28 @@ func (c *Client) Request(t *testing.T, method, path string, body any) *Response 
 	}
 }
 
-func (c *Client) Get(t *testing.T, path string) *Response {
+func (c *Client) Get(t T, path string) *Response {
 	return c.Request(t, http.MethodGet, path, nil)
 }
 
-func (c *Client) Post(t *testing.T, path string, body any) *Response {
+func (c *Client) Post(t T, path string, body any) *Response {
 	return c.Request(t, http.MethodPost, path, body)
 }
 
-func (c *Client) Put(t *testing.T, path string, body any) *Response {
+func (c *Client) Put(t T, path string, body any) *Response {
 	return c.Request(t, http.MethodPut, path, body)
 }
 
-func (c *Client) Patch(t *testing.T, path string, body any) *Response {
+func (c *Client) Patch(t T, path string, body any) *Response {
 	return c.Request(t, http.MethodPatch, path, body)
 }
 
-func (c *Client) Delete(t *testing.T, path string) *Response {
+func (c *Client) Delete(t T, path string) *Response {
 	return c.Request(t, http.MethodDelete, path, nil)
 }
 
 type Response struct {
-	t              *testing.T
+	t              T
 	raw            *http.Response
 	body           []byte
 	method         string
@@ -127,7 +137,7 @@ func (r *Response) Header() http.Header { return r.raw.Header }
 func (r *Response) Body() []byte { return r.body }
 
 func (r *Response) AssertStatus(want int) *Response {
-	r.t.Helper()
+	helper(r.t)
 	if r.raw.StatusCode != want {
 		r.t.Fatalf("apitest: %s %s: status = %d, want %d\nbody: %s",
 			r.method, r.path, r.raw.StatusCode, want, r.body)
@@ -136,7 +146,7 @@ func (r *Response) AssertStatus(want int) *Response {
 }
 
 func (r *Response) DecodeJSON(dst any) *Response {
-	r.t.Helper()
+	helper(r.t)
 	if err := json.Unmarshal(r.body, dst); err != nil {
 		r.t.Fatalf("apitest: %s %s: decode json: %v\nbody: %s", r.method, r.path, err, r.body)
 	}
@@ -144,7 +154,7 @@ func (r *Response) DecodeJSON(dst any) *Response {
 }
 
 func (r *Response) AssertConformsToSpec() *Response {
-	r.t.Helper()
+	helper(r.t)
 	if r.spec == nil {
 		r.t.Fatal("apitest: spec が設定されていません（New に *Spec を渡してください）")
 	}

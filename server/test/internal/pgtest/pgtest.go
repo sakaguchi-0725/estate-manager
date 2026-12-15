@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"os"
 	"strings"
-	"testing"
 
 	tcpostgres "github.com/testcontainers/testcontainers-go/modules/postgres"
 
@@ -67,27 +66,23 @@ func terminate(ctx context.Context, ctr *tcpostgres.PostgresContainer) {
 	}
 }
 
-func Cleanup(t *testing.T, db *postgres.DB) {
-	t.Helper()
-	t.Cleanup(func() {
-		ctx := context.Background()
+func Truncate(ctx context.Context, db *postgres.DB) error {
+	var tables []string
+	if err := db.SelectContext(ctx, &tables, `
+		SELECT quote_ident(tablename)
+		FROM pg_tables
+		WHERE schemaname = 'public' AND tablename <> 'migrations'
+	`); err != nil {
+		return fmt.Errorf("pgtest: list tables: %w", err)
+	}
+	if len(tables) == 0 {
+		return nil
+	}
 
-		var tables []string
-		if err := db.SelectContext(ctx, &tables, `
-			SELECT quote_ident(tablename)
-			FROM pg_tables
-			WHERE schemaname = 'public' AND tablename <> 'migrations'
-		`); err != nil {
-			t.Fatalf("pgtest: list tables: %v", err)
-		}
-		if len(tables) == 0 {
-			return
-		}
-
-		if _, err := db.ExecContext(ctx,
-			"TRUNCATE TABLE "+strings.Join(tables, ", ")+" RESTART IDENTITY CASCADE",
-		); err != nil {
-			t.Fatalf("pgtest: truncate: %v", err)
-		}
-	})
+	if _, err := db.ExecContext(ctx,
+		"TRUNCATE TABLE "+strings.Join(tables, ", ")+" RESTART IDENTITY CASCADE",
+	); err != nil {
+		return fmt.Errorf("pgtest: truncate: %w", err)
+	}
+	return nil
 }
