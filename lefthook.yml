@@ -1,0 +1,32 @@
+pre-commit:
+  parallel: true
+  jobs:
+    - name: server-lint
+      root: server/
+      glob: "*.go"
+      run: mise run lint
+
+    - name: client-lint
+      root: client/
+      glob: "*.{ts,vue}"
+      run: pnpm exec eslint {staged_files}
+
+    - name: api-lint
+      glob: "docs/api/**/*.yml"
+      run: mise run api-lint
+
+    - name: db-check
+      glob:
+        - "server/migrations/**"
+        - "server/.tbls.yml"
+        - "docs/db/**"
+      run: cd server && mise run db:check
+
+pre-push:
+  parallel: true
+  jobs:
+    - name: server-test
+      run: cd server && mise run test
+
+    - name: client-test
+      run: cd client && pnpm exec vitest run --passWithNoTests
