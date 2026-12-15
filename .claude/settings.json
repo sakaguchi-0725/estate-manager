@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(/docs/features/**)",
+      "Write(/docs/features/**)"
+    ]
+  }
+}
