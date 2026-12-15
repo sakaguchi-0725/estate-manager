@@ -1,7 +1,6 @@
 ---
 name: commit
 description: 変更を Conventional Commits 形式でコミットする。ユーザーがコミットを依頼したときに使う。
-disable-model-invocation: true
 allowed-tools: Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git add:*), Bash(git commit:*)
 ---
 
