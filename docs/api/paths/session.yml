@@ -4,6 +4,7 @@ paths:
       tags: [session]
       operationId: GetSession
       summary: ログイン状態を取得する
+      description: 氏名・電話番号を登録していなければ status を PROFILE_REQUIRED で返す。
       security:
         - userCookie: []
       responses:
@@ -19,7 +20,11 @@ paths:
       tags: [session]
       operationId: CreateSession
       summary: ログインする
-      description: status が ACTIVE でなければ、VerifySession でメールに届いたコードを送ってログインを完了する。
+      description: |
+        status が ACTIVE・PROFILE_REQUIRED のときだけ Cookie を返す。それ以外は status に応じた操作でログインを続ける。
+        - CODE_REQUIRED: VerifySession
+        - EMAIL_VERIFICATION_REQUIRED: 新しい確認コードをメールで送る。ConfirmUser で確認した後、ログインし直す
+        - PROFILE_REQUIRED: RegisterUser
       security: []
       requestBody:
         required: true
@@ -64,12 +69,9 @@ paths:
     post:
       tags: [session]
       operationId: VerifySession
-      summary: メールに届いたコードを確認する
-      description: |
-        ワンタイムコードまたは確認コードを検証してログインを完了する。
-        確認コードの検証でユーザー登録も完了する。
-      security:
-        - userCookie: []
+      summary: ワンタイムコードを確認する
+      description: 氏名・電話番号を登録していなければ status を PROFILE_REQUIRED で返す。
+      security: []
       requestBody:
         required: true
         content:
@@ -92,33 +94,8 @@ paths:
             application/json:
               schema:
                 $ref: ../components/error.yml#/components/schemas/Error
-        '401':
-          $ref: ../components/error.yml#/components/responses/Unauthenticated
         '409':
           description: 'FAILED_PRECONDITION: コードの入力待ちでない、またはコードの有効期限切れ'
-          content:
-            application/json:
-              schema:
-                $ref: ../components/error.yml#/components/schemas/Error
-  /session/resend-code:
-    post:
-      tags: [session]
-      operationId: ResendSessionCode
-      summary: 確認コードを送り直す
-      description: 前の確認コードは使えなくなる。
-      security:
-        - userCookie: []
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: ../components/session.yml#/components/schemas/Session
-        '401':
-          $ref: ../components/error.yml#/components/responses/Unauthenticated
-        '409':
-          description: 'FAILED_PRECONDITION: 確認コードの入力待ちでない'
           content:
             application/json:
               schema:

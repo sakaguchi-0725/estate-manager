@@ -60,14 +60,16 @@ paths:
     $ref: ./paths/favorite.yml#/paths/~1me~1favorites~1{propertyId}
   /users:
     $ref: ./paths/user.yml#/paths/~1users
+  /users/confirm:
+    $ref: ./paths/user.yml#/paths/~1users~1confirm
+  /users/resend-code:
+    $ref: ./paths/user.yml#/paths/~1users~1resend-code
   /me:
     $ref: ./paths/user.yml#/paths/~1me
   /session:
     $ref: ./paths/session.yml#/paths/~1session
   /session/verify:
     $ref: ./paths/session.yml#/paths/~1session~1verify
-  /session/resend-code:
-    $ref: ./paths/session.yml#/paths/~1session~1resend-code
   /agency/store-applications:
     $ref: ./paths/agency/store-application.yml#/paths/~1agency~1store-applications
   /agency/session:

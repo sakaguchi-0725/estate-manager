@@ -17,22 +17,32 @@ components:
           format: password
     VerifySessionRequest:
       type: object
-      required: [code]
+      required: [email, code, session]
       properties:
+        email:
+          type: string
+          format: email
         code:
           type: string
           pattern: '^[0-9]{6}$'
+        session:
+          type: string
+          description: 直前のレスポンスの session をそのまま送る
     Session:
       type: object
       required: [status, email]
       properties:
         status:
           type: string
-          enum: [ACTIVE, CODE_REQUIRED, EMAIL_VERIFICATION_REQUIRED]
+          enum: [ACTIVE, CODE_REQUIRED, EMAIL_VERIFICATION_REQUIRED, PROFILE_REQUIRED]
           description: |
             - ACTIVE: ログイン済み
             - CODE_REQUIRED: ワンタイムコードの入力待ち
-            - EMAIL_VERIFICATION_REQUIRED: 確認コードの入力待ち
+            - EMAIL_VERIFICATION_REQUIRED: メールアドレスの確認待ち。ConfirmUser で確認コードを送った後、ログインし直す
+            - PROFILE_REQUIRED: ログイン済みで、氏名・電話番号の登録待ち。RegisterUser で登録する
         email:
           type: string
           format: email
+        session:
+          type: string
+          description: status が CODE_REQUIRED のときだけ返す
