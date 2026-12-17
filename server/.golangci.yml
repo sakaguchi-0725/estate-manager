@@ -67,9 +67,10 @@ linters:
           allow:
             - github.com/sakaguchi-0725/estate-manager/server/internal/model
             - github.com/sakaguchi-0725/estate-manager/server/internal/apperr
+            - github.com/sakaguchi-0725/estate-manager/server/internal/config
           deny:
             - pkg: github.com/sakaguchi-0725/estate-manager/server/internal
-              desc: aws は model・apperr だけを import する
+              desc: aws は model・apperr・config だけを import する
         model:
           list-mode: lax
           files:
