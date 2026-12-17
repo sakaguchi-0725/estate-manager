@@ -9,15 +9,16 @@ import (
 )
 
 type Inquiry struct {
-	ID         uuid.UUID
-	PropertyID uuid.UUID
-	UserID     *uuid.UUID
-	LastName   string
-	FirstName  string
-	Email      string
-	Phone      *string
-	Body       string
-	CreatedAt  time.Time
+	ID         uuid.UUID  `db:"id"`
+	PropertyID uuid.UUID  `db:"property_id"`
+	UserID     *uuid.UUID `db:"user_id"`
+	LastName   string     `db:"last_name"`
+	FirstName  string     `db:"first_name"`
+	Email      string     `db:"email"`
+	Phone      *string    `db:"phone"`
+	Body       string     `db:"body"`
+	CreatedAt  time.Time  `db:"created_at"`
+	UpdatedAt  time.Time  `db:"updated_at"`
 }
 
 func (q *Inquiry) Validate() error {
