@@ -20,7 +20,7 @@ paths:
       operationId: AgencyCreateSession
       summary: ログインする
       description: |
-        status に応じた操作でログインを続ける。
+        status が ACTIVE のときだけ Cookie を返す。それ以外は status に応じた操作でログインを続ける。
         - NEW_PASSWORD_REQUIRED: AgencyChangeSessionPassword
         - CODE_REQUIRED: AgencyVerifySession
       security: []
@@ -69,8 +69,7 @@ paths:
       operationId: AgencyChangeSessionPassword
       summary: 仮パスワードを変更する
       description: 変更後、ワンタイムコードをメールで送る。
-      security:
-        - agencyCookie: []
+      security: []
       requestBody:
         required: true
         content:
@@ -86,8 +85,6 @@ paths:
                 $ref: '#/components/schemas/AgencySession'
         '400':
           $ref: ../../components/error.yml#/components/responses/InvalidArgument
-        '401':
-          $ref: ../../components/error.yml#/components/responses/Unauthenticated
         '409':
           description: 'FAILED_PRECONDITION: 仮パスワードの変更待ちでない'
           content:
@@ -99,8 +96,7 @@ paths:
       tags: [agency-session]
       operationId: AgencyVerifySession
       summary: ワンタイムコードを確認する
-      security:
-        - agencyCookie: []
+      security: []
       requestBody:
         required: true
         content:
@@ -123,8 +119,6 @@ paths:
             application/json:
               schema:
                 $ref: ../../components/error.yml#/components/schemas/Error
-        '401':
-          $ref: ../../components/error.yml#/components/responses/Unauthenticated
         '409':
           description: 'FAILED_PRECONDITION: コードの入力待ちでない、またはコードの有効期限切れ'
           content:
@@ -155,10 +149,19 @@ components:
           $ref: ../../components/staff.yml#/components/schemas/StaffRole
         storeName:
           type: string
+        session:
+          type: string
+          description: status が NEW_PASSWORD_REQUIRED・CODE_REQUIRED のときだけ返す
     AgencyChangeSessionPasswordRequest:
       type: object
-      required: [newPassword]
+      required: [email, newPassword, session]
       properties:
+        email:
+          type: string
+          format: email
         newPassword:
           type: string
           format: password
+        session:
+          type: string
+          description: 直前のレスポンスの session をそのまま送る
