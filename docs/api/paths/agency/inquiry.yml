@@ -21,6 +21,8 @@ paths:
           $ref: ../../components/error.yml#/components/responses/InvalidArgument
         '401':
           $ref: ../../components/error.yml#/components/responses/Unauthenticated
+        '500':
+          $ref: ../../components/error.yml#/components/responses/Internal
   /agency/inquiries/{inquiryId}:
     get:
       tags: [agency-inquiry]
@@ -47,6 +49,8 @@ paths:
           $ref: ../../components/error.yml#/components/responses/Unauthenticated
         '404':
           $ref: ../../components/error.yml#/components/responses/NotFound
+        '500':
+          $ref: ../../components/error.yml#/components/responses/Internal
 components:
   schemas:
     AgencyInquiry:

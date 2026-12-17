@@ -21,6 +21,8 @@ paths:
           $ref: ../components/error.yml#/components/responses/InvalidArgument
         '401':
           $ref: ../components/error.yml#/components/responses/Unauthenticated
+        '500':
+          $ref: ../components/error.yml#/components/responses/Internal
     post:
       tags: [favorite]
       operationId: CreateFavorite
@@ -59,6 +61,8 @@ paths:
             application/json:
               schema:
                 $ref: ../components/error.yml#/components/schemas/Error
+        '500':
+          $ref: ../components/error.yml#/components/responses/Internal
   /me/favorites/{propertyId}:
     delete:
       tags: [favorite]
@@ -80,6 +84,8 @@ paths:
           $ref: ../components/error.yml#/components/responses/Unauthenticated
         '404':
           $ref: ../components/error.yml#/components/responses/NotFound
+        '500':
+          $ref: ../components/error.yml#/components/responses/Internal
 components:
   schemas:
     Favorite:

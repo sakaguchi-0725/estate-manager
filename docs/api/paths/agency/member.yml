@@ -23,6 +23,8 @@ paths:
           $ref: ../../components/error.yml#/components/responses/Unauthenticated
         '403':
           $ref: ../../components/error.yml#/components/responses/PermissionDenied
+        '500':
+          $ref: ../../components/error.yml#/components/responses/Internal
     post:
       tags: [agency-member]
       operationId: AgencyCreateMember
@@ -57,6 +59,8 @@ paths:
             application/json:
               schema:
                 $ref: ../../components/error.yml#/components/schemas/Error
+        '500':
+          $ref: ../../components/error.yml#/components/responses/Internal
   /agency/members/{memberId}:
     delete:
       tags: [agency-member]
@@ -84,6 +88,8 @@ paths:
           $ref: ../../components/error.yml#/components/responses/PermissionDenied
         '404':
           $ref: ../../components/error.yml#/components/responses/NotFound
+        '500':
+          $ref: ../../components/error.yml#/components/responses/Internal
 components:
   schemas:
     Member:

@@ -15,6 +15,8 @@ paths:
                 $ref: '#/components/schemas/AgencySession'
         '401':
           $ref: ../../components/error.yml#/components/responses/Unauthenticated
+        '500':
+          $ref: ../../components/error.yml#/components/responses/Internal
     post:
       tags: [agency-session]
       operationId: AgencyCreateSession
@@ -48,6 +50,8 @@ paths:
             application/json:
               schema:
                 $ref: ../../components/error.yml#/components/schemas/Error
+        '500':
+          $ref: ../../components/error.yml#/components/responses/Internal
     delete:
       tags: [agency-session]
       operationId: AgencyDeleteSession
@@ -63,6 +67,8 @@ paths:
               $ref: ../../components/session.yml#/components/headers/SetCookie
         '401':
           $ref: ../../components/error.yml#/components/responses/Unauthenticated
+        '500':
+          $ref: ../../components/error.yml#/components/responses/Internal
   /agency/session/change-password:
     post:
       tags: [agency-session]
@@ -91,6 +97,8 @@ paths:
             application/json:
               schema:
                 $ref: ../../components/error.yml#/components/schemas/Error
+        '500':
+          $ref: ../../components/error.yml#/components/responses/Internal
   /agency/session/verify:
     post:
       tags: [agency-session]
@@ -125,6 +133,8 @@ paths:
             application/json:
               schema:
                 $ref: ../../components/error.yml#/components/schemas/Error
+        '500':
+          $ref: ../../components/error.yml#/components/responses/Internal
 components:
   schemas:
     AgencySession:

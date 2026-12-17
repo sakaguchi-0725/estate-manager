@@ -53,6 +53,8 @@ paths:
                 $ref: '#/components/schemas/ListPropertiesResponse'
         '400':
           $ref: ../components/error.yml#/components/responses/InvalidArgument
+        '500':
+          $ref: ../components/error.yml#/components/responses/Internal
   /properties/{propertyId}:
     get:
       tags: [property]
@@ -78,6 +80,8 @@ paths:
                 $ref: '#/components/schemas/Property'
         '404':
           $ref: ../components/error.yml#/components/responses/NotFound
+        '500':
+          $ref: ../components/error.yml#/components/responses/Internal
 components:
   schemas:
     Property:

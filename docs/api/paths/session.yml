@@ -16,6 +16,8 @@ paths:
                 $ref: ../components/session.yml#/components/schemas/Session
         '401':
           $ref: ../components/error.yml#/components/responses/Unauthenticated
+        '500':
+          $ref: ../components/error.yml#/components/responses/Internal
     post:
       tags: [session]
       operationId: CreateSession
@@ -50,6 +52,8 @@ paths:
             application/json:
               schema:
                 $ref: ../components/error.yml#/components/schemas/Error
+        '500':
+          $ref: ../components/error.yml#/components/responses/Internal
     delete:
       tags: [session]
       operationId: DeleteSession
@@ -65,6 +69,8 @@ paths:
               $ref: ../components/session.yml#/components/headers/SetCookie
         '401':
           $ref: ../components/error.yml#/components/responses/Unauthenticated
+        '500':
+          $ref: ../components/error.yml#/components/responses/Internal
   /session/verify:
     post:
       tags: [session]
@@ -100,3 +106,5 @@ paths:
             application/json:
               schema:
                 $ref: ../components/error.yml#/components/schemas/Error
+        '500':
+          $ref: ../components/error.yml#/components/responses/Internal

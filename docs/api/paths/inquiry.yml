@@ -46,6 +46,8 @@ paths:
             application/json:
               schema:
                 $ref: ../components/error.yml#/components/schemas/Error
+        '500':
+          $ref: ../components/error.yml#/components/responses/Internal
 components:
   schemas:
     Inquiry:

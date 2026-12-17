@@ -21,6 +21,8 @@ paths:
                 $ref: ../../components/store-application.yml#/components/schemas/StoreApplication
         '400':
           $ref: ../../components/error.yml#/components/responses/InvalidArgument
+        '500':
+          $ref: ../../components/error.yml#/components/responses/Internal
 components:
   schemas:
     AgencyCreateStoreApplicationRequest:

@@ -18,6 +18,7 @@ components:
         - ALREADY_EXISTS
         - FAILED_PRECONDITION
         - RESOURCE_EXHAUSTED
+        - INTERNAL
   responses:
     InvalidArgument:
       description: 'INVALID_ARGUMENT: 入力値が不正'
@@ -39,6 +40,12 @@ components:
             $ref: '#/components/schemas/Error'
     NotFound:
       description: 'NOT_FOUND: リソースが存在しない'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Internal:
+      description: 'INTERNAL: サーバー内部のエラー'
       content:
         application/json:
           schema:
