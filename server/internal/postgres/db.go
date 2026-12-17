@@ -109,6 +109,9 @@ func (d *DB) NamedExecContext(ctx context.Context, query string, arg any) (sql.R
 }
 
 func (d *DB) WithTx(ctx context.Context, fn func(ctx context.Context) error) error {
+	if _, ok := ctx.Value(txKey).(*sqlx.Tx); ok {
+		return fn(ctx)
+	}
 	tx, err := d.beginTx(ctx)
 	if err != nil {
 		return err
