@@ -32,9 +32,9 @@ func TestStoreApplication_Approve(t *testing.T) {
 		status  model.StoreApplicationStatus
 		wantErr bool
 	}{
-		{name: "正常系: 審査中の申請を承認できる", status: model.StoreApplicationStatusPending},
-		{name: "異常系: 承認済みの申請は承認できない", status: model.StoreApplicationStatusApproved, wantErr: true},
-		{name: "異常系: 却下済みの申請は承認できない", status: model.StoreApplicationStatusRejected, wantErr: true},
+		{name: "正常系: 審査中の申請を承認できる", status: model.Pending},
+		{name: "異常系: 承認済みの申請は承認できない", status: model.Approved, wantErr: true},
+		{name: "異常系: 却下済みの申請は承認できない", status: model.Rejected, wantErr: true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -49,7 +49,7 @@ func TestStoreApplication_Approve(t *testing.T) {
 				return
 			}
 			require.NoError(t, err)
-			assert.Equal(t, model.StoreApplicationStatusApproved, a.Status)
+			assert.Equal(t, model.Approved, a.Status)
 			assert.Equal(t, &reviewerID, a.ReviewerID)
 			assert.Equal(t, &now, a.ReviewedAt)
 			assert.Equal(t, &storeID, a.StoreID)
@@ -67,9 +67,9 @@ func TestStoreApplication_Reject(t *testing.T) {
 		status  model.StoreApplicationStatus
 		wantErr bool
 	}{
-		{name: "正常系: 審査中の申請を却下できる", status: model.StoreApplicationStatusPending},
-		{name: "異常系: 承認済みの申請は却下できない", status: model.StoreApplicationStatusApproved, wantErr: true},
-		{name: "異常系: 却下済みの申請は却下できない", status: model.StoreApplicationStatusRejected, wantErr: true},
+		{name: "正常系: 審査中の申請を却下できる", status: model.Pending},
+		{name: "異常系: 承認済みの申請は却下できない", status: model.Approved, wantErr: true},
+		{name: "異常系: 却下済みの申請は却下できない", status: model.Rejected, wantErr: true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -84,7 +84,7 @@ func TestStoreApplication_Reject(t *testing.T) {
 				return
 			}
 			require.NoError(t, err)
-			assert.Equal(t, model.StoreApplicationStatusRejected, a.Status)
+			assert.Equal(t, model.Rejected, a.Status)
 			assert.Equal(t, &reviewerID, a.ReviewerID)
 			assert.Equal(t, &now, a.ReviewedAt)
 			assert.Equal(t, &reason, a.RejectionReason)
@@ -113,32 +113,32 @@ func TestStoreApplication_Validate(t *testing.T) {
 		{
 			name:      "正常系: 審査中の申請が通る",
 			storeName: "みどり不動産 十三店", managerEmail: "yamada@example.com", license: license,
-			status: model.StoreApplicationStatusPending,
+			status: model.Pending,
 		},
 		{
 			name:      "正常系: 承認の申請が通る",
 			storeName: "みどり不動産 十三店", managerEmail: "yamada@example.com", license: license,
-			status: model.StoreApplicationStatusApproved, reviewerID: &reviewerID, reviewedAt: &now, storeID: &storeID,
+			status: model.Approved, reviewerID: &reviewerID, reviewedAt: &now, storeID: &storeID,
 		},
 		{
 			name:      "正常系: 却下の申請が通る",
 			storeName: "みどり不動産 十三店", managerEmail: "yamada@example.com", license: license,
-			status: model.StoreApplicationStatusRejected, reviewerID: &reviewerID, reviewedAt: &now, rejectionReason: &reason,
+			status: model.Rejected, reviewerID: &reviewerID, reviewedAt: &now, rejectionReason: &reason,
 		},
 		{
 			name:      "異常系: 店舗名が空のときエラーになる",
 			storeName: "", managerEmail: "yamada@example.com", license: license,
-			status: model.StoreApplicationStatusPending, wantErr: true,
+			status: model.Pending, wantErr: true,
 		},
 		{
 			name:      "異常系: 管理責任者のメールアドレスが空のときエラーになる",
 			storeName: "みどり不動産 十三店", managerEmail: "", license: license,
-			status: model.StoreApplicationStatusPending, wantErr: true,
+			status: model.Pending, wantErr: true,
 		},
 		{
 			name:      "異常系: 免許権者が負のときエラーになる",
 			storeName: "みどり不動産 十三店", managerEmail: "yamada@example.com", license: model.License{Authority: -1, RenewalCount: 2, Number: 10001},
-			status: model.StoreApplicationStatusPending, wantErr: true,
+			status: model.Pending, wantErr: true,
 		},
 		{
 			name:      "異常系: 審査状態が定義外のときエラーになる",
@@ -148,23 +148,23 @@ func TestStoreApplication_Validate(t *testing.T) {
 		{
 			name:      "異常系: 審査中なのに審査者があるときエラーになる",
 			storeName: "みどり不動産 十三店", managerEmail: "yamada@example.com", license: license,
-			status: model.StoreApplicationStatusPending, reviewerID: &reviewerID, wantErr: true,
+			status: model.Pending, reviewerID: &reviewerID, wantErr: true,
 		},
 		{
 			name:      "異常系: 承認なのに店舗がないときエラーになる",
 			storeName: "みどり不動産 十三店", managerEmail: "yamada@example.com", license: license,
-			status: model.StoreApplicationStatusApproved, reviewerID: &reviewerID, reviewedAt: &now, wantErr: true,
+			status: model.Approved, reviewerID: &reviewerID, reviewedAt: &now, wantErr: true,
 		},
 		{
 			name:      "異常系: 却下なのに店舗があるときエラーになる",
 			storeName: "みどり不動産 十三店", managerEmail: "yamada@example.com", license: license,
-			status: model.StoreApplicationStatusRejected, reviewerID: &reviewerID, reviewedAt: &now, rejectionReason: &reason, storeID: &storeID,
+			status: model.Rejected, reviewerID: &reviewerID, reviewedAt: &now, rejectionReason: &reason, storeID: &storeID,
 			wantErr: true,
 		},
 		{
 			name:      "異常系: 却下理由が空のときエラーになる",
 			storeName: "みどり不動産 十三店", managerEmail: "yamada@example.com", license: license,
-			status: model.StoreApplicationStatusRejected, reviewerID: &reviewerID, reviewedAt: &now, rejectionReason: &empty,
+			status: model.Rejected, reviewerID: &reviewerID, reviewedAt: &now, rejectionReason: &empty,
 			wantErr: true,
 		},
 	}
@@ -198,7 +198,7 @@ func TestStoreApplication_Validate(t *testing.T) {
 
 func TestStoreApplication_NewStore(t *testing.T) {
 	t.Run("正常系: 申請内容から管理責任者のいる店舗を作れる", func(t *testing.T) {
-		a := newApplication(model.StoreApplicationStatusPending)
+		a := newApplication(model.Pending)
 
 		s := a.NewStore()
 
@@ -207,6 +207,31 @@ func TestStoreApplication_NewStore(t *testing.T) {
 		assert.Equal(t, a.License, s.License)
 		require.Len(t, s.Staffs, 1)
 		assert.Equal(t, a.ManagerEmail, s.Staffs[0].Email)
-		assert.Equal(t, model.StaffRoleManager, s.Staffs[0].Role)
+		assert.Equal(t, model.Manager, s.Staffs[0].Role)
 	})
+}
+
+func TestStoreApplication_CheckPending(t *testing.T) {
+	tests := []struct {
+		name    string
+		status  model.StoreApplicationStatus
+		wantErr bool
+	}{
+		{name: "正常系: 審査中の申請は審査できる", status: model.Pending},
+		{name: "異常系: 承認済みの申請は審査できない", status: model.Approved, wantErr: true},
+		{name: "異常系: 却下済みの申請は審査できない", status: model.Rejected, wantErr: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			a := newApplication(tt.status)
+
+			err := a.CheckPending()
+
+			if tt.wantErr {
+				assert.True(t, apperr.IsKind(err, apperr.KindConflict))
+				return
+			}
+			assert.NoError(t, err)
+		})
+	}
 }

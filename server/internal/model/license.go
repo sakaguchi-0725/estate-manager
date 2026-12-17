@@ -8,9 +8,9 @@ const (
 )
 
 type License struct {
-	Authority    int
-	RenewalCount int
-	Number       int
+	Authority    int `db:"authority"`
+	RenewalCount int `db:"renewal_count"`
+	Number       int `db:"number"`
 }
 
 func (l License) Validate() error {

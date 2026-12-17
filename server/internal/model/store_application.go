@@ -11,25 +11,26 @@ import (
 type StoreApplicationStatus string
 
 const (
-	StoreApplicationStatusPending  StoreApplicationStatus = "pending"
-	StoreApplicationStatusApproved StoreApplicationStatus = "approved"
-	StoreApplicationStatusRejected StoreApplicationStatus = "rejected"
+	Pending  StoreApplicationStatus = "pending"
+	Approved StoreApplicationStatus = "approved"
+	Rejected StoreApplicationStatus = "rejected"
 )
 
 type StoreApplication struct {
-	ID               uuid.UUID
-	StoreName        string
-	Address          string
-	License          License
-	ManagerLastName  string
-	ManagerFirstName string
-	ManagerEmail     string
-	Status           StoreApplicationStatus
-	ReviewerID       *uuid.UUID
-	ReviewedAt       *time.Time
-	RejectionReason  *string
-	StoreID          *uuid.UUID
-	CreatedAt        time.Time
+	ID               uuid.UUID              `db:"id"`
+	StoreName        string                 `db:"store_name"`
+	Address          string                 `db:"address"`
+	License          License                `db:"license"`
+	ManagerLastName  string                 `db:"manager_last_name"`
+	ManagerFirstName string                 `db:"manager_first_name"`
+	ManagerEmail     string                 `db:"manager_email"`
+	Status           StoreApplicationStatus `db:"status"`
+	ReviewerID       *uuid.UUID             `db:"reviewer_id"`
+	ReviewedAt       *time.Time             `db:"reviewed_at"`
+	RejectionReason  *string                `db:"rejection_reason"`
+	StoreID          *uuid.UUID             `db:"store_id"`
+	CreatedAt        time.Time              `db:"created_at"`
+	UpdatedAt        time.Time              `db:"updated_at"`
 }
 
 func (a *StoreApplication) NewStore() Store {
@@ -41,16 +42,23 @@ func (a *StoreApplication) NewStore() Store {
 			LastName:  a.ManagerLastName,
 			FirstName: a.ManagerFirstName,
 			Email:     a.ManagerEmail,
-			Role:      StaffRoleManager,
+			Role:      Manager,
 		}},
 	}
 }
 
-func (a *StoreApplication) Approve(reviewerID, storeID uuid.UUID, now time.Time) error {
-	if a.Status != StoreApplicationStatusPending {
+func (a *StoreApplication) CheckPending() error {
+	if a.Status != Pending {
 		return apperr.Conflict("この申請は既に審査済みです")
 	}
-	a.Status = StoreApplicationStatusApproved
+	return nil
+}
+
+func (a *StoreApplication) Approve(reviewerID, storeID uuid.UUID, now time.Time) error {
+	if err := a.CheckPending(); err != nil {
+		return err
+	}
+	a.Status = Approved
 	a.ReviewerID = &reviewerID
 	a.ReviewedAt = &now
 	a.StoreID = &storeID
@@ -58,10 +66,10 @@ func (a *StoreApplication) Approve(reviewerID, storeID uuid.UUID, now time.Time)
 }
 
 func (a *StoreApplication) Reject(reviewerID uuid.UUID, reason string, now time.Time) error {
-	if a.Status != StoreApplicationStatusPending {
-		return apperr.Conflict("この申請は既に審査済みです")
+	if err := a.CheckPending(); err != nil {
+		return err
 	}
-	a.Status = StoreApplicationStatusRejected
+	a.Status = Rejected
 	a.ReviewerID = &reviewerID
 	a.ReviewedAt = &now
 	a.RejectionReason = &reason
@@ -90,15 +98,15 @@ func (a *StoreApplication) Validate() error {
 func (a *StoreApplication) validateReview() error {
 	reviewed := a.ReviewerID != nil && a.ReviewedAt != nil
 	switch a.Status {
-	case StoreApplicationStatusPending:
+	case Pending:
 		if a.ReviewerID != nil || a.ReviewedAt != nil || a.RejectionReason != nil || a.StoreID != nil {
 			return apperr.Invalid("審査中の申請に審査結果があります")
 		}
-	case StoreApplicationStatusApproved:
+	case Approved:
 		if !reviewed || a.StoreID == nil || a.RejectionReason != nil {
 			return apperr.Invalid("承認の審査結果が正しくありません")
 		}
-	case StoreApplicationStatusRejected:
+	case Rejected:
 		if !reviewed || a.StoreID != nil {
 			return apperr.Invalid("却下の審査結果が正しくありません")
 		}
