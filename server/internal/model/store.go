@@ -9,43 +9,71 @@ import (
 type StaffRole string
 
 const (
-	StaffRoleManager StaffRole = "manager"
-	StaffRoleGeneral StaffRole = "general"
+	Manager StaffRole = "manager"
+	General StaffRole = "general"
 )
 
 func (r StaffRole) Valid() bool {
-	return r == StaffRoleManager || r == StaffRoleGeneral
+	return r == Manager || r == General
 }
 
 type Store struct {
-	ID      uuid.UUID
-	Name    string
-	Address string
-	License License
-	Staffs  []Staff
+	ID      uuid.UUID `db:"id"`
+	Name    string    `db:"name"`
+	Address string    `db:"address"`
+	License License   `db:"license"`
+	Staffs  []Staff   `db:"-"`
 }
 
 type Staff struct {
-	ID         uuid.UUID
-	CognitoSub uuid.UUID
-	LastName   string
-	FirstName  string
-	Email      string
-	Role       StaffRole
+	ID         uuid.UUID `db:"id"`
+	CognitoSub uuid.UUID `db:"cognito_sub"`
+	LastName   string    `db:"last_name"`
+	FirstName  string    `db:"first_name"`
+	Email      string    `db:"email"`
+	Role       StaffRole `db:"role"`
 }
 
-func (s *Store) RemoveStaff(id uuid.UUID) error {
+func (s *Store) StaffByEmail(email string) (Staff, bool) {
+	for _, st := range s.Staffs {
+		if st.Email == email {
+			return st, true
+		}
+	}
+	return Staff{}, false
+}
+
+func (s *Store) StaffByCognitoSub(sub uuid.UUID) (Staff, bool) {
+	for _, st := range s.Staffs {
+		if st.CognitoSub == sub {
+			return st, true
+		}
+	}
+	return Staff{}, false
+}
+
+func (s *Store) AddStaff(sub uuid.UUID, lastName, firstName, email string) {
+	s.Staffs = append(s.Staffs, Staff{
+		CognitoSub: sub,
+		LastName:   lastName,
+		FirstName:  firstName,
+		Email:      email,
+		Role:       General,
+	})
+}
+
+func (s *Store) RemoveStaff(id uuid.UUID) (Staff, error) {
 	for i, st := range s.Staffs {
 		if st.ID != id {
 			continue
 		}
-		if st.Role == StaffRoleManager {
-			return apperr.Forbidden("管理責任者は削除できません")
+		if st.Role == Manager {
+			return Staff{}, apperr.Forbidden("管理責任者は削除できません")
 		}
 		s.Staffs = append(s.Staffs[:i], s.Staffs[i+1:]...)
-		return nil
+		return st, nil
 	}
-	return apperr.NotFound("スタッフが見つかりません")
+	return Staff{}, apperr.NotFound("スタッフが見つかりません")
 }
 
 func (s *Store) Validate() error {
@@ -68,7 +96,7 @@ func (s *Store) validateStaffs() error {
 		if err := st.Validate(); err != nil {
 			return err
 		}
-		if st.Role == StaffRoleManager {
+		if st.Role == Manager {
 			managers++
 		}
 		if _, ok := emails[st.Email]; ok {

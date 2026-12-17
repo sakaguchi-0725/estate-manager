@@ -17,8 +17,8 @@ func staff(email string, role model.StaffRole) model.Staff {
 
 func TestStore_Validate(t *testing.T) {
 	license := model.License{Authority: 27, RenewalCount: 2, Number: 10001}
-	manager := staff("yamada@example.com", model.StaffRoleManager)
-	general := staff("suzuki@example.com", model.StaffRoleGeneral)
+	manager := staff("yamada@example.com", model.Manager)
+	general := staff("suzuki@example.com", model.General)
 
 	tests := []struct {
 		name      string
@@ -54,7 +54,7 @@ func TestStore_Validate(t *testing.T) {
 		{
 			name:      "異常系: 管理責任者が2人のときエラーになる",
 			storeName: "みどり不動産 十三店", license: license,
-			staffs:   []model.Staff{manager, staff("suzuki@example.com", model.StaffRoleManager)},
+			staffs:   []model.Staff{manager, staff("suzuki@example.com", model.Manager)},
 			wantKind: new(apperr.KindInvalid),
 		},
 		{
@@ -66,7 +66,7 @@ func TestStore_Validate(t *testing.T) {
 		{
 			name:      "異常系: スタッフのメールアドレスが重複するときエラーになる",
 			storeName: "みどり不動産 十三店", license: license,
-			staffs:   []model.Staff{manager, staff("yamada@example.com", model.StaffRoleGeneral)},
+			staffs:   []model.Staff{manager, staff("yamada@example.com", model.General)},
 			wantKind: new(apperr.KindConflict),
 		},
 	}
@@ -92,8 +92,8 @@ func TestStore_Validate(t *testing.T) {
 }
 
 func TestStore_RemoveStaff(t *testing.T) {
-	manager := staff("yamada@example.com", model.StaffRoleManager)
-	general := staff("suzuki@example.com", model.StaffRoleGeneral)
+	manager := staff("yamada@example.com", model.Manager)
+	general := staff("suzuki@example.com", model.General)
 
 	tests := []struct {
 		name       string
@@ -101,7 +101,7 @@ func TestStore_RemoveStaff(t *testing.T) {
 		wantStaffs []model.Staff
 		wantKind   *apperr.Kind
 	}{
-		{name: "正常系: 一般スタッフを削除できる", target: general.ID, wantStaffs: []model.Staff{manager}},
+		{name: "正常系: 一般スタッフを削除でき、削除したスタッフが返る", target: general.ID, wantStaffs: []model.Staff{manager}},
 		{name: "異常系: 管理責任者を指定したとき拒否される", target: manager.ID, wantStaffs: []model.Staff{manager, general}, wantKind: new(apperr.KindForbidden)},
 		{name: "異常系: 存在しないスタッフを指定したとき見つからない", target: uuid.New(), wantStaffs: []model.Staff{manager, general}, wantKind: new(apperr.KindNotFound)},
 	}
@@ -114,15 +114,76 @@ func TestStore_RemoveStaff(t *testing.T) {
 				Staffs:  []model.Staff{manager, general},
 			}
 
-			err := s.RemoveStaff(tt.target)
+			got, err := s.RemoveStaff(tt.target)
 
 			if tt.wantKind != nil {
 				require.Error(t, err)
 				assert.True(t, apperr.IsKind(err, *tt.wantKind))
 			} else {
 				require.NoError(t, err)
+				assert.Equal(t, general, got)
 			}
 			assert.Equal(t, tt.wantStaffs, s.Staffs)
 		})
 	}
+}
+
+func TestStore_StaffByEmail(t *testing.T) {
+	manager := staff("manager@example.com", model.Manager)
+	s := model.Store{Staffs: []model.Staff{manager}}
+
+	tests := []struct {
+		name   string
+		email  string
+		want   model.Staff
+		wantOK bool
+	}{
+		{name: "正常系: メールアドレスが一致するスタッフを返す", email: "manager@example.com", want: manager, wantOK: true},
+		{name: "異常系: 一致するスタッフがいないとき見つからない", email: "other@example.com"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, ok := s.StaffByEmail(tt.email)
+
+			assert.Equal(t, tt.wantOK, ok)
+			assert.Equal(t, tt.want, got)
+		})
+	}
+}
+
+func TestStore_StaffByCognitoSub(t *testing.T) {
+	manager := staff("manager@example.com", model.Manager)
+	manager.CognitoSub = uuid.New()
+	s := model.Store{Staffs: []model.Staff{manager}}
+
+	tests := []struct {
+		name   string
+		sub    uuid.UUID
+		want   model.Staff
+		wantOK bool
+	}{
+		{name: "正常系: sub が一致するスタッフを返す", sub: manager.CognitoSub, want: manager, wantOK: true},
+		{name: "異常系: 一致するスタッフがいないとき見つからない", sub: uuid.New()},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, ok := s.StaffByCognitoSub(tt.sub)
+
+			assert.Equal(t, tt.wantOK, ok)
+			assert.Equal(t, tt.want, got)
+		})
+	}
+}
+
+func TestStore_AddStaff(t *testing.T) {
+	manager := staff("yamada@example.com", model.Manager)
+	s := model.Store{Staffs: []model.Staff{manager}}
+	sub := uuid.New()
+
+	s.AddStaff(sub, "鈴木", "花子", "suzuki@example.com")
+
+	want := model.Staff{CognitoSub: sub, LastName: "鈴木", FirstName: "花子", Email: "suzuki@example.com", Role: model.General}
+	assert.Equal(t, []model.Staff{manager, want}, s.Staffs)
 }
