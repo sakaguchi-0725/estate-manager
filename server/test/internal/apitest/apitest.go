@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/http/cookiejar"
 	"net/http/httptest"
+	"net/url"
 )
 
 type T interface {
@@ -34,10 +35,12 @@ func New(handler http.Handler, spec *Spec) *Client {
 	if err != nil {
 		panic(fmt.Sprintf("apitest: new cookie jar: %v", err))
 	}
-	srv := httptest.NewServer(handler)
+	srv := httptest.NewTLSServer(handler)
+	client := srv.Client()
+	client.Jar = jar
 	return &Client{
 		server:  srv,
-		client:  &http.Client{Jar: jar},
+		client:  client,
 		spec:    spec,
 		headers: map[string]string{},
 	}
@@ -45,6 +48,35 @@ func New(handler http.Handler, spec *Spec) *Client {
 
 func (c *Client) Close() {
 	c.server.Close()
+}
+
+func (c *Client) serverURL() *url.URL {
+	u, err := url.Parse(c.server.URL)
+	if err != nil {
+		panic(fmt.Sprintf("apitest: parse server url: %v", err))
+	}
+	return u
+}
+
+func (c *Client) SetCookie(name, value string) {
+	c.client.Jar.SetCookies(c.serverURL(), []*http.Cookie{{Name: name, Value: value, Path: "/", Secure: true, HttpOnly: true, SameSite: http.SameSiteLaxMode}})
+}
+
+func (c *Client) Cookie(name string) string {
+	for _, ck := range c.client.Jar.Cookies(c.serverURL()) {
+		if ck.Name == name {
+			return ck.Value
+		}
+	}
+	return ""
+}
+
+func (c *Client) ClearCookies() {
+	jar, err := cookiejar.New(nil)
+	if err != nil {
+		panic(fmt.Sprintf("apitest: new cookie jar: %v", err))
+	}
+	c.client.Jar = jar
 }
 
 func (c *Client) SetHeader(key, value string) {
@@ -106,10 +138,6 @@ func (c *Client) Get(t T, path string) *Response {
 
 func (c *Client) Post(t T, path string, body any) *Response {
 	return c.Request(t, http.MethodPost, path, body)
-}
-
-func (c *Client) Put(t T, path string, body any) *Response {
-	return c.Request(t, http.MethodPut, path, body)
 }
 
 func (c *Client) Patch(t T, path string, body any) *Response {
