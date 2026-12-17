@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net/http"
 
+	"github.com/getkin/kin-openapi/openapi3filter"
 	"github.com/labstack/echo/v5"
 	echomiddleware "github.com/oapi-codegen/echo-v5-middleware"
 
@@ -14,34 +15,50 @@ import (
 )
 
 type Handlers struct {
-	Unimplemented
 	*PropertyHandler
+	*UserHandler
+	*AuthHandler
+	*StoreApplicationHandler
+	*StoreHandler
+	*LineHandler
+	*FavoriteHandler
+	*InquiryHandler
 }
 
 var _ StrictServerInterface = (*Handlers)(nil)
 
-type Server struct {
-	*echo.Echo
-	addr string
+type Config struct {
+	Port   string
+	Cookie CookieConfig
 }
 
-func NewServer(port string) (*Server, error) {
+type Server struct {
+	*echo.Echo
+	addr     string
+	handlers *Handlers
+}
+
+func NewServer(cfg Config) (*Server, error) {
 	spec, err := GetSpec()
 	if err != nil {
 		return nil, fmt.Errorf("http.NewServer: %w", err)
 	}
 
 	e := echo.New()
+	s := &Server{Echo: e, addr: ":" + cfg.Port}
 	e.Logger = slog.Default()
 	e.HTTPErrorHandler = handleError
+	e.Use(withCookieWriter(cfg.Cookie))
 	e.Use(echomiddleware.OapiRequestValidatorWithOptions(spec, &echomiddleware.Options{
 		DoNotValidateServers: true,
 		ErrorHandler:         handleValidationError,
+		Options:              openapi3filter.Options{AuthenticationFunc: s.authenticate},
 	}))
-	return &Server{Echo: e, addr: ":" + port}, nil
+	return s, nil
 }
 
 func (s *Server) Routes(h *Handlers) {
+	s.handlers = h
 	RegisterHandlers(s.Echo, NewStrictHandler(h, nil))
 }
 
@@ -59,10 +76,14 @@ type errorResponse struct {
 }
 
 func handleValidationError(_ *echo.Context, err *echo.HTTPError) error {
-	if err.Code == http.StatusBadRequest {
+	switch err.Code {
+	case http.StatusBadRequest:
 		return apperr.Invalid("入力内容が正しくありません").Wrap(err)
+	case http.StatusUnauthorized:
+		return apperr.Unauthorized("ログインしてください").Wrap(err)
+	default:
+		return err
 	}
-	return err
 }
 
 func handleError(c *echo.Context, err error) {
