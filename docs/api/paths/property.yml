@@ -60,8 +60,8 @@ paths:
       summary: 物件の詳細を取得する
       description: お気に入りや閲覧履歴から掲載終了の物件を開けるよう、非公開の物件も返す。
       security:
-        - {}
         - userCookie: []
+        - {}
       parameters:
         - name: propertyId
           in: path

@@ -8,8 +8,8 @@ paths:
         ログイン中のユーザーが送った問い合わせは、そのユーザーに紐づけて記録する。
         受け付けたら物件を扱う店舗の店舗スタッフ全員にメールで知らせる。メールを送れなくても受け付ける。
       security:
-        - {}
         - userCookie: []
+        - {}
       parameters:
         - name: propertyId
           in: path
