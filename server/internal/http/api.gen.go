@@ -119,6 +119,7 @@ const (
 	SessionStatusACTIVE                    SessionStatus = "ACTIVE"
 	SessionStatusCODEREQUIRED              SessionStatus = "CODE_REQUIRED"
 	SessionStatusEMAILVERIFICATIONREQUIRED SessionStatus = "EMAIL_VERIFICATION_REQUIRED"
+	SessionStatusPROFILEREQUIRED           SessionStatus = "PROFILE_REQUIRED"
 )
 
 // Valid indicates whether the value is a known member of the SessionStatus enum.
@@ -129,6 +130,8 @@ func (e SessionStatus) Valid() bool {
 	case SessionStatusCODEREQUIRED:
 		return true
 	case SessionStatusEMAILVERIFICATIONREQUIRED:
+		return true
+	case SessionStatusPROFILEREQUIRED:
 		return true
 	default:
 		return false
@@ -191,6 +194,9 @@ type AdminRejectStoreApplicationRequest struct {
 type AdminSession struct {
 	Email openapi_types.Email `json:"email"`
 
+	// Session status が CODE_REQUIRED のときだけ返す
+	Session *string `json:"session,omitempty"`
+
 	// Status - ACTIVE: ログイン済み
 	// - CODE_REQUIRED: ワンタイムコードの入力待ち
 	Status AdminSessionStatus `json:"status"`
@@ -202,7 +208,11 @@ type AdminSessionStatus string
 
 // AgencyChangeSessionPasswordRequest defines model for AgencyChangeSessionPasswordRequest.
 type AgencyChangeSessionPasswordRequest struct {
-	NewPassword string `json:"newPassword"`
+	Email       openapi_types.Email `json:"email"`
+	NewPassword string              `json:"newPassword"`
+
+	// Session 直前のレスポンスの session をそのまま送る
+	Session string `json:"session"`
 }
 
 // AgencyCreateStoreApplicationRequest defines model for AgencyCreateStoreApplicationRequest.
@@ -298,6 +308,9 @@ type AgencySession struct {
 	// Role MANAGER は管理責任者
 	Role StaffRole `json:"role"`
 
+	// Session status が NEW_PASSWORD_REQUIRED・CODE_REQUIRED のときだけ返す
+	Session *string `json:"session,omitempty"`
+
 	// Status - ACTIVE: ログイン済み
 	// - NEW_PASSWORD_REQUIRED: 仮パスワードの変更待ち
 	// - CODE_REQUIRED: ワンタイムコードの入力待ち
@@ -309,6 +322,12 @@ type AgencySession struct {
 // - NEW_PASSWORD_REQUIRED: 仮パスワードの変更待ち
 // - CODE_REQUIRED: ワンタイムコードの入力待ち
 type AgencySessionStatus string
+
+// ConfirmUserRequest defines model for ConfirmUserRequest.
+type ConfirmUserRequest struct {
+	Code  string              `json:"code"`
+	Email openapi_types.Email `json:"email"`
+}
 
 // CreateFavoriteRequest defines model for CreateFavoriteRequest.
 type CreateFavoriteRequest struct {
@@ -366,11 +385,8 @@ type CreateSessionRequest struct {
 
 // CreateUserRequest defines model for CreateUserRequest.
 type CreateUserRequest struct {
-	Email     openapi_types.Email `json:"email"`
-	FirstName string              `json:"firstName"`
-	LastName  string              `json:"lastName"`
-	Password  string              `json:"password"`
-	Phone     string              `json:"phone"`
+	Email    openapi_types.Email `json:"email"`
+	Password string              `json:"password"`
 }
 
 // Favorite id はお気に入りに登録した物件の ID
@@ -561,19 +577,36 @@ type PropertySummary struct {
 	Status PropertyStatus `json:"status"`
 }
 
+// RegisterUserRequest defines model for RegisterUserRequest.
+type RegisterUserRequest struct {
+	FirstName string `json:"firstName"`
+	LastName  string `json:"lastName"`
+	Phone     string `json:"phone"`
+}
+
+// ResendUserCodeRequest defines model for ResendUserCodeRequest.
+type ResendUserCodeRequest struct {
+	Email openapi_types.Email `json:"email"`
+}
+
 // Session defines model for Session.
 type Session struct {
 	Email openapi_types.Email `json:"email"`
 
+	// Session status が CODE_REQUIRED のときだけ返す
+	Session *string `json:"session,omitempty"`
+
 	// Status - ACTIVE: ログイン済み
 	// - CODE_REQUIRED: ワンタイムコードの入力待ち
-	// - EMAIL_VERIFICATION_REQUIRED: 確認コードの入力待ち
+	// - EMAIL_VERIFICATION_REQUIRED: メールアドレスの確認待ち。ConfirmUser で確認コードを送った後、ログインし直す
+	// - PROFILE_REQUIRED: ログイン済みで、氏名・電話番号の登録待ち。RegisterUser で登録する
 	Status SessionStatus `json:"status"`
 }
 
 // SessionStatus - ACTIVE: ログイン済み
 // - CODE_REQUIRED: ワンタイムコードの入力待ち
-// - EMAIL_VERIFICATION_REQUIRED: 確認コードの入力待ち
+// - EMAIL_VERIFICATION_REQUIRED: メールアドレスの確認待ち。ConfirmUser で確認コードを送った後、ログインし直す
+// - PROFILE_REQUIRED: ログイン済みで、氏名・電話番号の登録待ち。RegisterUser で登録する
 type SessionStatus string
 
 // StaffRole MANAGER は管理責任者
@@ -665,7 +698,11 @@ type User struct {
 
 // VerifySessionRequest defines model for VerifySessionRequest.
 type VerifySessionRequest struct {
-	Code string `json:"code"`
+	Code  string              `json:"code"`
+	Email openapi_types.Email `json:"email"`
+
+	// Session 直前のレスポンスの session をそのまま送る
+	Session string `json:"session"`
 }
 
 // Page defines model for Page.
@@ -791,6 +828,9 @@ type AgencyCreateStoreApplicationJSONRequestBody = AgencyCreateStoreApplicationR
 // UpdateUserJSONRequestBody defines body for UpdateUser for application/json ContentType.
 type UpdateUserJSONRequestBody = UpdateUserRequest
 
+// RegisterUserJSONRequestBody defines body for RegisterUser for application/json ContentType.
+type RegisterUserJSONRequestBody = RegisterUserRequest
+
 // CreateFavoriteJSONRequestBody defines body for CreateFavorite for application/json ContentType.
 type CreateFavoriteJSONRequestBody = CreateFavoriteRequest
 
@@ -805,6 +845,12 @@ type VerifySessionJSONRequestBody = VerifySessionRequest
 
 // CreateUserJSONRequestBody defines body for CreateUser for application/json ContentType.
 type CreateUserJSONRequestBody = CreateUserRequest
+
+// ConfirmUserJSONRequestBody defines body for ConfirmUser for application/json ContentType.
+type ConfirmUserJSONRequestBody = ConfirmUserRequest
+
+// ResendUserCodeJSONRequestBody defines body for ResendUserCode for application/json ContentType.
+type ResendUserCodeJSONRequestBody = ResendUserCodeRequest
 
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
@@ -895,6 +941,9 @@ type ServerInterface interface {
 	// UpdateUser アカウント設定を変更する
 	// (PATCH /me)
 	UpdateUser(ctx *echo.Context) error
+	// RegisterUser 氏名・電話番号を登録する
+	// (POST /me)
+	RegisterUser(ctx *echo.Context) error
 	// ListFavorites お気に入りの物件の一覧を取得する
 	// (GET /me/favorites)
 	ListFavorites(ctx *echo.Context, params ListFavoritesParams) error
@@ -922,15 +971,18 @@ type ServerInterface interface {
 	// CreateSession ログインする
 	// (POST /session)
 	CreateSession(ctx *echo.Context) error
-	// ResendSessionCode 確認コードを送り直す
-	// (POST /session/resend-code)
-	ResendSessionCode(ctx *echo.Context) error
-	// VerifySession メールに届いたコードを確認する
+	// VerifySession ワンタイムコードを確認する
 	// (POST /session/verify)
 	VerifySession(ctx *echo.Context) error
-	// CreateUser ユーザー登録する
+	// CreateUser 会員登録する
 	// (POST /users)
 	CreateUser(ctx *echo.Context) error
+	// ConfirmUser 確認コードでメールアドレスを確認する
+	// (POST /users/confirm)
+	ConfirmUser(ctx *echo.Context) error
+	// ResendUserCode 確認コードを送り直す
+	// (POST /users/resend-code)
+	ResendUserCode(ctx *echo.Context) error
 }
 
 // ServerInterfaceWrapper converts echo contexts to parameters.
@@ -1363,6 +1415,15 @@ func (w *ServerInterfaceWrapper) UpdateUser(ctx *echo.Context) error {
 	return err
 }
 
+// RegisterUser converts echo context to params.
+func (w *ServerInterfaceWrapper) RegisterUser(ctx *echo.Context) error {
+	var err error
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.RegisterUser(ctx)
+	return err
+}
+
 // ListFavorites converts echo context to params.
 func (w *ServerInterfaceWrapper) ListFavorites(ctx *echo.Context) error {
 	var err error
@@ -1532,15 +1593,6 @@ func (w *ServerInterfaceWrapper) CreateSession(ctx *echo.Context) error {
 	return err
 }
 
-// ResendSessionCode converts echo context to params.
-func (w *ServerInterfaceWrapper) ResendSessionCode(ctx *echo.Context) error {
-	var err error
-
-	// Invoke the callback with all the unmarshaled arguments
-	err = w.Handler.ResendSessionCode(ctx)
-	return err
-}
-
 // VerifySession converts echo context to params.
 func (w *ServerInterfaceWrapper) VerifySession(ctx *echo.Context) error {
 	var err error
@@ -1556,6 +1608,24 @@ func (w *ServerInterfaceWrapper) CreateUser(ctx *echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.CreateUser(ctx)
+	return err
+}
+
+// ConfirmUser converts echo context to params.
+func (w *ServerInterfaceWrapper) ConfirmUser(ctx *echo.Context) error {
+	var err error
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ConfirmUser(ctx)
+	return err
+}
+
+// ResendUserCode converts echo context to params.
+func (w *ServerInterfaceWrapper) ResendUserCode(ctx *echo.Context) error {
+	var err error
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ResendUserCode(ctx)
 	return err
 }
 
@@ -1635,6 +1705,7 @@ func RegisterHandlersWithOptions(router EchoRouter, si ServerInterface, options 
 	router.GET(options.BaseURL+"/lines", wrapper.ListLines, options.OperationMiddlewares["ListLines"]...)
 	router.GET(options.BaseURL+"/me", wrapper.GetUser, options.OperationMiddlewares["GetUser"]...)
 	router.PATCH(options.BaseURL+"/me", wrapper.UpdateUser, options.OperationMiddlewares["UpdateUser"]...)
+	router.POST(options.BaseURL+"/me", wrapper.RegisterUser, options.OperationMiddlewares["RegisterUser"]...)
 	router.GET(options.BaseURL+"/me/favorites", wrapper.ListFavorites, options.OperationMiddlewares["ListFavorites"]...)
 	router.POST(options.BaseURL+"/me/favorites", wrapper.CreateFavorite, options.OperationMiddlewares["CreateFavorite"]...)
 	router.DELETE(options.BaseURL+"/me/favorites/:propertyId", wrapper.DeleteFavorite, options.OperationMiddlewares["DeleteFavorite"]...)
@@ -1644,9 +1715,10 @@ func RegisterHandlersWithOptions(router EchoRouter, si ServerInterface, options 
 	router.DELETE(options.BaseURL+"/session", wrapper.DeleteSession, options.OperationMiddlewares["DeleteSession"]...)
 	router.GET(options.BaseURL+"/session", wrapper.GetSession, options.OperationMiddlewares["GetSession"]...)
 	router.POST(options.BaseURL+"/session", wrapper.CreateSession, options.OperationMiddlewares["CreateSession"]...)
-	router.POST(options.BaseURL+"/session/resend-code", wrapper.ResendSessionCode, options.OperationMiddlewares["ResendSessionCode"]...)
 	router.POST(options.BaseURL+"/session/verify", wrapper.VerifySession, options.OperationMiddlewares["VerifySession"]...)
 	router.POST(options.BaseURL+"/users", wrapper.CreateUser, options.OperationMiddlewares["CreateUser"]...)
+	router.POST(options.BaseURL+"/users/confirm", wrapper.ConfirmUser, options.OperationMiddlewares["ConfirmUser"]...)
+	router.POST(options.BaseURL+"/users/resend-code", wrapper.ResendUserCode, options.OperationMiddlewares["ResendUserCode"]...)
 
 }
 
@@ -1708,31 +1780,15 @@ type AdminCreateSessionResponseObject interface {
 	VisitAdminCreateSessionResponse(w http.ResponseWriter) error
 }
 
-type AdminCreateSession201ResponseHeaders struct {
-	SetCookie *string
-}
-
-type AdminCreateSession201JSONResponse struct {
-	Body    AdminSession
-	Headers AdminCreateSession201ResponseHeaders
-}
+type AdminCreateSession201JSONResponse AdminSession
 
 func (response AdminCreateSession201JSONResponse) VisitAdminCreateSessionResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
-	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
 		return err
 	}
 	w.Header().Set("Content-Type", "application/json")
-	if response.Headers.SetCookie != nil {
-		{
-			v, err := runtime.StyleParamWithOptions("simple", false, "Set-Cookie", *response.Headers.SetCookie, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
-			if err != nil {
-				return fmt.Errorf("error styling response header Set-Cookie: %w", err)
-			}
-			w.Header().Set("Set-Cookie", v)
-		}
-	}
 	w.WriteHeader(201)
 	_, err := buf.WriteTo(w)
 	return err
@@ -2358,6 +2414,28 @@ func (response UpdateUser200JSONResponse) VisitUpdateUserResponse(w http.Respons
 	return err
 }
 
+type RegisterUserRequestObject struct {
+	Body *RegisterUserJSONRequestBody
+}
+
+type RegisterUserResponseObject interface {
+	VisitRegisterUserResponse(w http.ResponseWriter) error
+}
+
+type RegisterUser201JSONResponse User
+
+func (response RegisterUser201JSONResponse) VisitRegisterUserResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListFavoritesRequestObject struct {
 	Params ListFavoritesParams
 }
@@ -2587,27 +2665,6 @@ func (response CreateSession201JSONResponse) VisitCreateSessionResponse(w http.R
 	return err
 }
 
-type ResendSessionCodeRequestObject struct {
-}
-
-type ResendSessionCodeResponseObject interface {
-	VisitResendSessionCodeResponse(w http.ResponseWriter) error
-}
-
-type ResendSessionCode200JSONResponse Session
-
-func (response ResendSessionCode200JSONResponse) VisitResendSessionCodeResponse(w http.ResponseWriter) error {
-
-	var buf bytes.Buffer
-	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
-		return err
-	}
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(200)
-	_, err := buf.WriteTo(w)
-	return err
-}
-
 type VerifySessionRequestObject struct {
 	Body *VerifySessionJSONRequestBody
 }
@@ -2654,34 +2711,50 @@ type CreateUserResponseObject interface {
 	VisitCreateUserResponse(w http.ResponseWriter) error
 }
 
-type CreateUser201ResponseHeaders struct {
-	SetCookie *string
-}
-
-type CreateUser201JSONResponse struct {
-	Body    Session
-	Headers CreateUser201ResponseHeaders
-}
+type CreateUser201JSONResponse Session
 
 func (response CreateUser201JSONResponse) VisitCreateUserResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
-	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
 		return err
 	}
 	w.Header().Set("Content-Type", "application/json")
-	if response.Headers.SetCookie != nil {
-		{
-			v, err := runtime.StyleParamWithOptions("simple", false, "Set-Cookie", *response.Headers.SetCookie, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
-			if err != nil {
-				return fmt.Errorf("error styling response header Set-Cookie: %w", err)
-			}
-			w.Header().Set("Set-Cookie", v)
-		}
-	}
 	w.WriteHeader(201)
 	_, err := buf.WriteTo(w)
 	return err
+}
+
+type ConfirmUserRequestObject struct {
+	Body *ConfirmUserJSONRequestBody
+}
+
+type ConfirmUserResponseObject interface {
+	VisitConfirmUserResponse(w http.ResponseWriter) error
+}
+
+type ConfirmUser204Response struct {
+}
+
+func (response ConfirmUser204Response) VisitConfirmUserResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type ResendUserCodeRequestObject struct {
+	Body *ResendUserCodeJSONRequestBody
+}
+
+type ResendUserCodeResponseObject interface {
+	VisitResendUserCodeResponse(w http.ResponseWriter) error
+}
+
+type ResendUserCode204Response struct {
+}
+
+func (response ResendUserCode204Response) VisitResendUserCodeResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
 }
 
 // StrictServerInterface represents all server handlers.
@@ -2773,6 +2846,9 @@ type StrictServerInterface interface {
 	// UpdateUser アカウント設定を変更する
 	// (PATCH /me)
 	UpdateUser(ctx context.Context, request UpdateUserRequestObject) (UpdateUserResponseObject, error)
+	// RegisterUser 氏名・電話番号を登録する
+	// (POST /me)
+	RegisterUser(ctx context.Context, request RegisterUserRequestObject) (RegisterUserResponseObject, error)
 	// ListFavorites お気に入りの物件の一覧を取得する
 	// (GET /me/favorites)
 	ListFavorites(ctx context.Context, request ListFavoritesRequestObject) (ListFavoritesResponseObject, error)
@@ -2800,15 +2876,18 @@ type StrictServerInterface interface {
 	// CreateSession ログインする
 	// (POST /session)
 	CreateSession(ctx context.Context, request CreateSessionRequestObject) (CreateSessionResponseObject, error)
-	// ResendSessionCode 確認コードを送り直す
-	// (POST /session/resend-code)
-	ResendSessionCode(ctx context.Context, request ResendSessionCodeRequestObject) (ResendSessionCodeResponseObject, error)
-	// VerifySession メールに届いたコードを確認する
+	// VerifySession ワンタイムコードを確認する
 	// (POST /session/verify)
 	VerifySession(ctx context.Context, request VerifySessionRequestObject) (VerifySessionResponseObject, error)
-	// CreateUser ユーザー登録する
+	// CreateUser 会員登録する
 	// (POST /users)
 	CreateUser(ctx context.Context, request CreateUserRequestObject) (CreateUserResponseObject, error)
+	// ConfirmUser 確認コードでメールアドレスを確認する
+	// (POST /users/confirm)
+	ConfirmUser(ctx context.Context, request ConfirmUserRequestObject) (ConfirmUserResponseObject, error)
+	// ResendUserCode 確認コードを送り直す
+	// (POST /users/resend-code)
+	ResendUserCode(ctx context.Context, request ResendUserCodeRequestObject) (ResendUserCodeResponseObject, error)
 }
 
 // StrictHandlerFunc and StrictMiddlewareFunc are type aliases rather than
@@ -3774,6 +3853,52 @@ func (sh *strictHandler) UpdateUser(ctx *echo.Context) error {
 	return nil
 }
 
+// RegisterUser operation middleware
+func (sh *strictHandler) RegisterUser(ctx *echo.Context) error {
+	var request RegisterUserRequestObject
+
+	var body RegisterUserJSONRequestBody
+	var err error
+	if _, ok := ctx.Echo().Binder.(*echo.DefaultBinder); ok {
+		// A request validator built on kin-openapi's openapi3filter with
+		// KeepValidatedValue leaves the value it validated on the body. Bind
+		// that value, matching member names exactly, so the handler receives
+		// what was validated instead of a second, case-insensitive decode.
+		// Otherwise bind only the request body, so that path and query
+		// parameters are not also bound into the body struct.
+		if vb, ok := ctx.Request().Body.(interface{ ValidatedValue() any }); !ok || runtime.BindJSONValue(vb.ValidatedValue(), &body) != nil {
+			err = echo.BindBody(ctx, &body)
+		}
+	} else {
+		// A custom binder is installed on the Echo instance; defer to it
+		// entirely, since echo.Binder does not expose body-only binding and
+		// the binder may do more than decode (for example call ctx.Validate).
+		err = ctx.Bind(&body)
+	}
+	if err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx *echo.Context, request any) (any, error) {
+		return sh.ssi.RegisterUser(ctx.Request().Context(), request.(RegisterUserRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "RegisterUser")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(RegisterUserResponseObject); ok {
+		return validResponse.VisitRegisterUserResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
 // ListFavorites operation middleware
 func (sh *strictHandler) ListFavorites(ctx *echo.Context, params ListFavoritesParams) error {
 	var request ListFavoritesRequestObject
@@ -4060,29 +4185,6 @@ func (sh *strictHandler) CreateSession(ctx *echo.Context) error {
 	return nil
 }
 
-// ResendSessionCode operation middleware
-func (sh *strictHandler) ResendSessionCode(ctx *echo.Context) error {
-	var request ResendSessionCodeRequestObject
-
-	handler := func(ctx *echo.Context, request any) (any, error) {
-		return sh.ssi.ResendSessionCode(ctx.Request().Context(), request.(ResendSessionCodeRequestObject))
-	}
-	for _, middleware := range sh.middlewares {
-		handler = middleware(handler, "ResendSessionCode")
-	}
-
-	response, err := handler(ctx, request)
-
-	if err != nil {
-		return err
-	} else if validResponse, ok := response.(ResendSessionCodeResponseObject); ok {
-		return validResponse.VisitResendSessionCodeResponse(ctx.Response())
-	} else if response != nil {
-		return fmt.Errorf("unexpected response type: %T", response)
-	}
-	return nil
-}
-
 // VerifySession operation middleware
 func (sh *strictHandler) VerifySession(ctx *echo.Context) error {
 	var request VerifySessionRequestObject
@@ -4175,109 +4277,206 @@ func (sh *strictHandler) CreateUser(ctx *echo.Context) error {
 	return nil
 }
 
+// ConfirmUser operation middleware
+func (sh *strictHandler) ConfirmUser(ctx *echo.Context) error {
+	var request ConfirmUserRequestObject
+
+	var body ConfirmUserJSONRequestBody
+	var err error
+	if _, ok := ctx.Echo().Binder.(*echo.DefaultBinder); ok {
+		// A request validator built on kin-openapi's openapi3filter with
+		// KeepValidatedValue leaves the value it validated on the body. Bind
+		// that value, matching member names exactly, so the handler receives
+		// what was validated instead of a second, case-insensitive decode.
+		// Otherwise bind only the request body, so that path and query
+		// parameters are not also bound into the body struct.
+		if vb, ok := ctx.Request().Body.(interface{ ValidatedValue() any }); !ok || runtime.BindJSONValue(vb.ValidatedValue(), &body) != nil {
+			err = echo.BindBody(ctx, &body)
+		}
+	} else {
+		// A custom binder is installed on the Echo instance; defer to it
+		// entirely, since echo.Binder does not expose body-only binding and
+		// the binder may do more than decode (for example call ctx.Validate).
+		err = ctx.Bind(&body)
+	}
+	if err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx *echo.Context, request any) (any, error) {
+		return sh.ssi.ConfirmUser(ctx.Request().Context(), request.(ConfirmUserRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ConfirmUser")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ConfirmUserResponseObject); ok {
+		return validResponse.VisitConfirmUserResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ResendUserCode operation middleware
+func (sh *strictHandler) ResendUserCode(ctx *echo.Context) error {
+	var request ResendUserCodeRequestObject
+
+	var body ResendUserCodeJSONRequestBody
+	var err error
+	if _, ok := ctx.Echo().Binder.(*echo.DefaultBinder); ok {
+		// A request validator built on kin-openapi's openapi3filter with
+		// KeepValidatedValue leaves the value it validated on the body. Bind
+		// that value, matching member names exactly, so the handler receives
+		// what was validated instead of a second, case-insensitive decode.
+		// Otherwise bind only the request body, so that path and query
+		// parameters are not also bound into the body struct.
+		if vb, ok := ctx.Request().Body.(interface{ ValidatedValue() any }); !ok || runtime.BindJSONValue(vb.ValidatedValue(), &body) != nil {
+			err = echo.BindBody(ctx, &body)
+		}
+	} else {
+		// A custom binder is installed on the Echo instance; defer to it
+		// entirely, since echo.Binder does not expose body-only binding and
+		// the binder may do more than decode (for example call ctx.Validate).
+		err = ctx.Bind(&body)
+	}
+	if err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx *echo.Context, request any) (any, error) {
+		return sh.ssi.ResendUserCode(ctx.Request().Context(), request.(ResendUserCodeRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ResendUserCode")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ResendUserCodeResponseObject); ok {
+		return validResponse.VisitResendUserCodeResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
 // Base64 encoded, compressed with deflate, json marshaled OpenAPI spec.
 // Stored as a slice of fixed-width chunks rather than one concatenated
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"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",
-	"ihEdYk6P/v8A",
+	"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",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,
