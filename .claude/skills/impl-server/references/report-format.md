@@ -13,7 +13,7 @@ internal/
   model/user.go                変更: <内容>
   user/
     update_user.go             新規: ユースケース
-    store.go                   変更: UpdateUser を追加
+    usecase.go                 変更: Store に UpdateUser を追加
   postgres/user.go             変更: UpdateUser を実装
   http/user.go                 変更: interface・ハンドラーを追加
 cmd/api/main.go                変更: DI

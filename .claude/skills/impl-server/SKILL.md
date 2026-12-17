@@ -20,6 +20,7 @@ description: バックエンド（Go / Echo v5 / oapi-codegen）の実装・修�
 
 対象に関係する以下を読む。
 
+- `docs/usecases/<usecase>.md`（アクター・前提条件・処理の流れ）
 - `docs/features/<usecase>.feature`（シナリオ。テストの観点になる）
 - `docs/db/`（テーブル定義）
 - `docs/api/`（リクエスト・レスポンス・エラー）
@@ -33,7 +34,7 @@ description: バックエンド（Go / Echo v5 / oapi-codegen）の実装・修�
 既存コードから以下を把握する。
 
 - `internal/model/` の既存モデル
-- 対象ドメインパッケージの `store.go`・`provider.go`
+- 対象ドメインパッケージの `usecase.go`（`Store`・Provider の interface）
 - `internal/postgres/` の同じ集約の実装
 - `internal/http/` の同じドメインのハンドラー
 - `test/` の同じドメインのテスト
@@ -64,7 +65,7 @@ mise run migrate:new -- <name>
 次の順で実装する。
 
 1. `internal/model/`（モデル・ロジック・`Validate()`）
-2. `internal/<domain>/store.go`・`provider.go`（interface）
+2. `internal/<domain>/usecase.go`（`Store`・Provider の interface）
 3. `internal/<domain>/<usecase>.go`（ユースケース）
 4. `internal/postgres/<aggregate>.go`（Store の実装）
 5. `internal/aws/<service>.go`（Provider の実装。外部サービスを使う場合のみ）

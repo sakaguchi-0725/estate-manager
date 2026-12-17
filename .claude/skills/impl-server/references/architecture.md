@@ -14,9 +14,8 @@ internal/
   apperr/              # アプリケーションエラー
   config/              # 環境変数の読み込み
   <domain>/            # ドメインパッケージ（集約単位）
+    usecase.go         # UseCase 構造体・Store・Provider の interface・共有する型
     <usecase>.go
-    store.go
-    provider.go
   http/                # 生成コード・ハンドラー・ミドルウェア
   postgres/            # Store の実装
   aws/                 # Provider の実装
@@ -55,8 +54,11 @@ test/                  # インテグレーションテスト
 | 利用申請 | `storeapplication` |
 | システム管理者 | `admin` |
 | ユーザー | `user` |
+| お気に入り | `favorite` |
 | 問い合わせ | `inquiry` |
+| 認証（会員登録・ログイン・ログアウト・Cookie の検証） | `auth` |
 
+- `auth` は集約ではなく、全アクターの認証を扱う。ドメインパッケージは認証の処理を持たず、認証済みのアクターを `ctx` から取り出すだけにする
 - アクターが違っても、同じ集約の操作なら同じパッケージに置く（例: 利用者の物件検索と不動産会社の物件登録はどちらも `property`）
 - 複数の集約を操作するユースケースは、きっかけになった集約のパッケージに置く。他の集約の変更はその副作用として扱う（例: 利用申請の承認で店舗を作る処理は `storeapplication`）
 
@@ -70,13 +72,14 @@ test/                  # インテグレーションテスト
 
 ### Store
 
-`store.go` に `Store` interface を1つだけ定義する。そのパッケージのユースケースが使う DB 操作をすべて並べる。
+`usecase.go` に `Store` interface を1つだけ定義する。そのパッケージのユースケースが使う DB 操作をすべて並べる。
 
 - 操作は集約単位。引数と戻り値は `model` の集約にする
 - 部分更新のメソッド（`UpdateUserEmail` など）や、集約の一部だけを返すメソッドは作らない
 - メソッド名に集約名を含める（`GetUser`・`ListProperties`・`CreateStore`・`UpdateStoreApplication`・`DeleteStaff`）
 - 同じ名前のメソッドは、全パッケージで同じシグネチャにする。`postgres.DB` 1つですべての Store を満たすため
-- 検索条件の構造体は `store.go` に置く（`property.Filter`）。複数のドメインで同じ検索条件を使うときだけ `model` に置く。ドメインパッケージ同士は import できないため
+- 行ロック（`FOR UPDATE`）を取る取得は、名前の末尾に `ForUpdate` を付けて別メソッドにする（`GetPropertyForUpdate`）。取得して更新するユースケースだけが使い、読むだけのユースケースはロックしない方を使う
+- 検索条件の構造体は `usecase.go` に置く（`storeapplication.Filter`）。複数のドメインで同じ検索条件を使うときだけ `model` に置く（`model.PropertyFilter`）。ドメインパッケージ同士は import できないため
 - 複数の集約にまたがる更新、または DB と外部サービスをまとめて戻したい処理は `WithTx` で囲む
 
 ```go
@@ -87,7 +90,7 @@ WithTx(ctx context.Context, fn func(ctx context.Context) error) error
 
 ### Provider
 
-`provider.go` に外部サービス（認証・メール・ストレージ）の interface を定義する。
+`usecase.go` に外部サービス（認証・メール・ストレージ）の interface を定義する。
 
 - 1種類でも役割を名前に入れる（`AuthProvider`・`MailProvider`・`StorageProvider`）
 - interface 名・メソッド名にサービス名（Cognito・SES・S3）を入れない
@@ -123,7 +126,7 @@ WithTx(ctx context.Context, fn func(ctx context.Context) error) error
 
 - 形式（必須・型・文字数・形式）は OpenAPI の定義で検証する。echo-v5-middleware の `OapiRequestValidatorWithOptions` を使う
 - 業務ルールは `model` の `Validate()` で検証する。ハンドラーで個別に検証しない
-- 認証は同じミドルウェアの `AuthenticationFunc` で行う。OpenAPI のセキュリティスキーム（`userCookie`・`agencyCookie`・`adminCookie`）ごとに、そのアクターの集約パッケージ（`user`・`store`・`admin`）の認証処理を呼ぶ
+- 認証は同じミドルウェアの `AuthenticationFunc` で行う。OpenAPI のセキュリティスキーム（`userCookie`・`agencyCookie`・`adminCookie`）ごとに、`auth` パッケージのそのアクターの認証処理を呼ぶ
 - 認証処理はセッションを検証し、認証済みのアクターを `ctx` に入れて返す
 
 ### エラー
