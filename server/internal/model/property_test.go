@@ -136,3 +136,143 @@ func TestProperty_Validate(t *testing.T) {
 		})
 	}
 }
+
+func TestProperty_CheckStore(t *testing.T) {
+	storeID := uuid.New()
+	p := model.Property{StoreID: storeID}
+
+	tests := []struct {
+		name     string
+		storeID  uuid.UUID
+		wantKind *apperr.Kind
+	}{
+		{name: "正常系: 自店舗の物件のとき通る", storeID: storeID},
+		{name: "異常系: 他店舗の物件のとき見つからない", storeID: uuid.New(), wantKind: new(apperr.KindNotFound)},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := p.CheckStore(tt.storeID)
+
+			if tt.wantKind != nil {
+				require.Error(t, err)
+				assert.True(t, apperr.IsKind(err, *tt.wantKind))
+				return
+			}
+			require.NoError(t, err)
+		})
+	}
+}
+
+func TestProperty_Publish(t *testing.T) {
+	tests := []struct {
+		name      string
+		published bool
+		wantKind  *apperr.Kind
+	}{
+		{name: "正常系: 非公開の物件を公開できる", published: false},
+		{name: "異常系: 公開中の物件のとき拒否される", published: true, wantKind: new(apperr.KindConflict)},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			p := model.Property{Published: tt.published}
+
+			err := p.Publish()
+
+			if tt.wantKind != nil {
+				require.Error(t, err)
+				assert.True(t, apperr.IsKind(err, *tt.wantKind))
+			} else {
+				require.NoError(t, err)
+			}
+			assert.True(t, p.Published)
+		})
+	}
+}
+
+func TestProperty_Unpublish(t *testing.T) {
+	tests := []struct {
+		name      string
+		published bool
+		wantKind  *apperr.Kind
+	}{
+		{name: "正常系: 公開中の物件を非公開にできる", published: true},
+		{name: "異常系: 非公開の物件のとき拒否される", published: false, wantKind: new(apperr.KindConflict)},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			p := model.Property{Published: tt.published}
+
+			err := p.Unpublish()
+
+			if tt.wantKind != nil {
+				require.Error(t, err)
+				assert.True(t, apperr.IsKind(err, *tt.wantKind))
+			} else {
+				require.NoError(t, err)
+			}
+			assert.False(t, p.Published)
+		})
+	}
+}
+
+func TestProperty_ReplaceImages(t *testing.T) {
+	a := model.PropertyImage{ID: uuid.New(), StorageKey: "a.jpg", DisplayOrder: 1}
+	b := model.PropertyImage{ID: uuid.New(), StorageKey: "b.jpg", DisplayOrder: 2}
+	c := model.PropertyImage{ID: uuid.New(), StorageKey: "c.jpg", DisplayOrder: 3}
+	added := model.PropertyImage{ID: uuid.New(), StorageKey: "d.jpg"}
+	p := model.Property{Images: []model.PropertyImage{a, b, c}}
+
+	removed := p.ReplaceImages([]model.PropertyImage{c, added, a})
+
+	assert.Equal(t, []model.PropertyImage{b}, removed)
+	orders := make([]int, len(p.Images))
+	keys := make([]string, len(p.Images))
+	for i, img := range p.Images {
+		orders[i] = img.DisplayOrder
+		keys[i] = img.StorageKey
+	}
+	assert.Equal(t, []int{1, 2, 3}, orders)
+	assert.Equal(t, []string{"c.jpg", "d.jpg", "a.jpg"}, keys)
+}
+
+func TestProperty_CheckPublished(t *testing.T) {
+	require.NoError(t, (&model.Property{Published: true}).CheckPublished())
+
+	err := (&model.Property{Published: false}).CheckPublished()
+	require.Error(t, err)
+	assert.True(t, apperr.IsKind(err, apperr.KindConflict))
+}
+
+func TestProperty_ClosestStation(t *testing.T) {
+	p := model.Property{NearestStations: []model.NearestStation{
+		{StationID: 1, WalkMinutes: 12},
+		{StationID: 2, WalkMinutes: 5},
+		{StationID: 3, WalkMinutes: 5},
+	}}
+
+	assert.Equal(t, model.NearestStation{StationID: 2, WalkMinutes: 5}, p.ClosestStation())
+}
+
+func TestProperty_CoverImage(t *testing.T) {
+	tests := []struct {
+		name   string
+		images []model.PropertyImage
+		want   string
+		wantOK bool
+	}{
+		{
+			name:   "正常系: 表示順が1の画像が返る",
+			images: []model.PropertyImage{{StorageKey: "b.jpg", DisplayOrder: 2}, {StorageKey: "a.jpg", DisplayOrder: 1}},
+			want:   "a.jpg", wantOK: true,
+		},
+		{name: "正常系: 画像がないとき false が返る"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, ok := (&model.Property{Images: tt.images}).CoverImage()
+
+			assert.Equal(t, tt.wantOK, ok)
+			assert.Equal(t, tt.want, got.StorageKey)
+		})
+	}
+}

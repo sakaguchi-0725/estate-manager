@@ -49,6 +49,19 @@ type Property struct {
 	NearestStations []NearestStation `db:"-"`
 	Images          []PropertyImage  `db:"-"`
 	CreatedAt       time.Time        `db:"created_at"`
+	UpdatedAt       time.Time        `db:"updated_at"`
+}
+
+type PropertyFilter struct {
+	IDs            []uuid.UUID
+	StoreID        *uuid.UUID
+	StationIDs     []int64
+	MinRent        *int
+	MaxRent        *int
+	Layouts        []Layout
+	MaxWalkMinutes *int
+	PublishedOnly  bool
+	Pagination     Pagination
 }
 
 type NearestStation struct {
@@ -60,6 +73,81 @@ type PropertyImage struct {
 	ID           uuid.UUID `db:"id"`
 	StorageKey   string    `db:"storage_key"`
 	DisplayOrder int       `db:"display_order"`
+}
+
+func (p *Property) CheckStore(storeID uuid.UUID) error {
+	if p.StoreID != storeID {
+		return apperr.NotFound("物件が見つかりません")
+	}
+	return nil
+}
+
+func (p *Property) CheckPublished() error {
+	if !p.Published {
+		return apperr.Conflict("この物件は公開されていません")
+	}
+	return nil
+}
+
+func (p *Property) ClosestStation() NearestStation {
+	var closest NearestStation
+	for i, s := range p.NearestStations {
+		if i == 0 || s.WalkMinutes < closest.WalkMinutes {
+			closest = s
+		}
+	}
+	return closest
+}
+
+func (p *Property) CoverImage() (PropertyImage, bool) {
+	var cover PropertyImage
+	for i, img := range p.Images {
+		if i == 0 || img.DisplayOrder < cover.DisplayOrder {
+			cover = img
+		}
+	}
+	return cover, len(p.Images) > 0
+}
+
+func (p *Property) Publish() error {
+	if p.Published {
+		return apperr.Conflict("この物件は既に公開中です")
+	}
+	p.Published = true
+	return nil
+}
+
+func (p *Property) Unpublish() error {
+	if !p.Published {
+		return apperr.Conflict("この物件は既に非公開です")
+	}
+	p.Published = false
+	return nil
+}
+
+func (p *Property) ImageByID(id uuid.UUID) (PropertyImage, bool) {
+	for _, img := range p.Images {
+		if img.ID == id {
+			return img, true
+		}
+	}
+	return PropertyImage{}, false
+}
+
+func (p *Property) ReplaceImages(images []PropertyImage) []PropertyImage {
+	kept := make(map[uuid.UUID]struct{}, len(images))
+	for i := range images {
+		images[i].DisplayOrder = i + 1
+		kept[images[i].ID] = struct{}{}
+	}
+	var removed []PropertyImage
+	for _, img := range p.Images {
+		if _, ok := kept[img.ID]; !ok {
+			removed = append(removed, img)
+		}
+	}
+	p.Images = images
+	return removed
 }
 
 func (p *Property) Validate() error {

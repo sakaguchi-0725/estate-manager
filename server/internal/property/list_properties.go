@@ -35,19 +35,13 @@ type PropertySummary struct {
 	ImageURL       *string
 }
 
-type NearestStation struct {
-	StationID   int64
-	StationName string
-	WalkMinutes int
-}
-
 func (u *UseCase) ListProperties(ctx context.Context, in *ListPropertiesInput) (ListPropertiesOutput, error) {
 	layouts := make([]model.Layout, len(in.Layouts))
 	for i, l := range in.Layouts {
 		layouts[i] = model.Layout(l)
 	}
 
-	props, total, err := u.store.ListProperties(ctx, &Filter{
+	return u.listProperties(ctx, &model.PropertyFilter{
 		StationIDs:     in.StationIDs,
 		MinRent:        in.MinRent,
 		MaxRent:        in.MaxRent,
@@ -56,11 +50,19 @@ func (u *UseCase) ListProperties(ctx context.Context, in *ListPropertiesInput) (
 		PublishedOnly:  true,
 		Pagination:     model.NewPagination(in.Page, in.PageSize),
 	})
+}
+
+func (u *UseCase) listProperties(ctx context.Context, f *model.PropertyFilter) (ListPropertiesOutput, error) {
+	props, total, err := u.store.ListProperties(ctx, f)
 	if err != nil {
 		return ListPropertiesOutput{}, err
 	}
 
-	stationNames, err := u.stationNames(ctx, props)
+	ids := make([]int64, len(props))
+	for i := range props {
+		ids[i] = props[i].ClosestStation().StationID
+	}
+	stationNames, err := u.stationNames(ctx, ids)
 	if err != nil {
 		return ListPropertiesOutput{}, err
 	}
@@ -68,7 +70,7 @@ func (u *UseCase) ListProperties(ctx context.Context, in *ListPropertiesInput) (
 	summaries := make([]PropertySummary, len(props))
 	for i := range props {
 		p := &props[i]
-		closest := closestStation(p)
+		closest := p.ClosestStation()
 		summaries[i] = PropertySummary{
 			ID:            p.ID,
 			Name:          p.Name,
@@ -83,53 +85,11 @@ func (u *UseCase) ListProperties(ctx context.Context, in *ListPropertiesInput) (
 				WalkMinutes: closest.WalkMinutes,
 			},
 		}
-		if img, ok := coverImage(p); ok {
+		if img, ok := p.CoverImage(); ok {
 			imageURL := u.imageURL(img.StorageKey)
 			summaries[i].ImageURL = &imageURL
 		}
 	}
 
 	return ListPropertiesOutput{Properties: summaries, TotalSize: total}, nil
-}
-
-func (u *UseCase) stationNames(ctx context.Context, props []model.Property) (map[int64]string, error) {
-	ids := make([]int64, len(props))
-	for i := range props {
-		ids[i] = closestStation(&props[i]).StationID
-	}
-
-	stations, err := u.store.ListStations(ctx, ids)
-	if err != nil {
-		return nil, err
-	}
-
-	names := make(map[int64]string, len(stations))
-	for _, s := range stations {
-		names[s.ID] = s.Name
-	}
-	return names, nil
-}
-
-func (u *UseCase) imageURL(storageKey string) string {
-	return u.imageBaseURL + "/" + storageKey
-}
-
-func closestStation(p *model.Property) model.NearestStation {
-	var closest model.NearestStation
-	for i, s := range p.NearestStations {
-		if i == 0 || s.WalkMinutes < closest.WalkMinutes {
-			closest = s
-		}
-	}
-	return closest
-}
-
-func coverImage(p *model.Property) (model.PropertyImage, bool) {
-	var cover model.PropertyImage
-	for i, img := range p.Images {
-		if i == 0 || img.DisplayOrder < cover.DisplayOrder {
-			cover = img
-		}
-	}
-	return cover, len(p.Images) > 0
 }
