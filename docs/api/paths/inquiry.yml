@@ -41,12 +41,7 @@ paths:
               schema:
                 $ref: ../components/error.yml#/components/schemas/Error
         '429':
-          description: 'RESOURCE_EXHAUSTED: 同じ送信元から1時間に5件を超えて送信した'
-          headers:
-            Retry-After:
-              description: 送り直せるまでの秒数
-              schema:
-                type: integer
+          description: 'RESOURCE_EXHAUSTED: 同じ送信元から10分間に10件を超えて送信した。AWS WAF が返す'
           content:
             application/json:
               schema:
